@@ -26,11 +26,12 @@ crashes (right), from the same starting point never seen in training.*
   flight, docks **198 of 200** with no teacher and no plan written by hand,
   against 200 for the classical V-bar procedure.
 - **Part 3, a graph of exact manoeuvres:** the closed-form transfers between
-  points round the station, kept where legal, give every cheapest way in; flown
-  node by node by a short-horizon planner, they dock **195 of 200**, 47 of 47
-  from behind the station, in 10 ms per decision, and **198 of 200** with a
-  10 % error on every thrust; **one neural network** distilled from that
-  pilot docks **173–180 of 200** on two seeds, 39–40 of 47 from behind.
+  points round the station, kept where legal, give every cheapest way in;
+  tracked arc by arc by a short-horizon planner, they dock **198 of 200**, 47
+  of 47 from behind the station, on **1.05 m/s**, as little as the classical
+  procedure, in 10 ms per decision, and 198 with a 10 % error on every thrust;
+  **one neural network** distilled from an earlier version of that pilot
+  docks **173–180 of 200** on two seeds, 39–40 of 47 from behind.
 
 ## Contents
 
@@ -94,9 +95,10 @@ the starts each method docks.
 | 1 | PPO agent | 199 / 200 | 0.98 m/s |
 | 1 | fastest LQR that never crashes | 200 / 200 | 1.05 m/s |
 | 2 | V-bar procedure | 200 / 200 | 1.06–1.23 m/s |
-| 3 | graph pilot, 10 ms per decision | 195 / 200 | 1.75 m/s |
-| 3 | graph pilot, 10 % thrust error | 198 / 200 | 1.74 m/s |
-| 3 | one network distilled from the graph pilot, two seeds | 173–180 / 200 | 1.40–1.43 m/s |
+| 3 | graph pilot, tracking its arcs, 9 ms per decision | 198 / 200 | 1.05 m/s |
+| 3 | the same, 10 % thrust error | 198 / 200 | 1.06 m/s |
+| 3 | graph pilot flying straight at each node | 195 / 200 | 1.75 m/s |
+| 3 | one network distilled from the pilot flying at the nodes, two seeds | 173–180 / 200 | 1.40–1.43 m/s |
 | 2 | Go-Explore as a planner, 5 min per flight | 198 / 200 | 1.88 m/s |
 | 2 | sampling planner, value written by hand | 195 / 200 | 1.13 m/s |
 | 2 | PPO from scratch, median of six seeds | 118 / 200 | — |
@@ -109,7 +111,9 @@ constraint, a speed limit at docking, and loses on fuel to the patient
 controllers. Through the port model-free trial and error does not find the way
 round the station; the methods that do are the ones that search, and the
 fastest and most robust computes it, from the exact manoeuvres of the dynamics
-(Part 3), matching the classical procedure's reliability with more fuel. The model is planar, linear and deterministic, on
+(Part 3), nearly matching the classical procedure's reliability on as little
+fuel, once the planner tracks the graph's arcs in time instead of flying
+straight at its nodes. The model is planar, linear and deterministic, on
 a circular orbit, with no perturbations and no navigation errors. Running a
 reinforcement learning agent on Clohessy-Wiltshire dynamics, planning on them,
 and Go-Explore are all established; what this project adds is a careful
@@ -179,7 +183,7 @@ pytest
 ruff check .
 ```
 
-235 tests pin the invariants that would catch a silent error: the dynamics
+241 tests pin the invariants that would catch a silent error: the dynamics
 against the closed form (a sign flip in the Coriolis term or a missing factor
 of $`n`$ produces plausible trajectories), every outcome of the environment,
 the shaping reward's telescoping sum, the baselines against the Riccati

@@ -203,6 +203,7 @@ class CWGraph:
             dv[i[better], j[better]] = (d1 + d2)[better]
             time[i[better], j[better]] = t
         self.edges = int(np.isfinite(cost).sum())
+        self.edge_time = time
         # Cost to go: Dijkstra from the port on the reversed graph.
         weights = np.where(np.isfinite(cost), cost, 0.0)
         reverse = csr_matrix(weights.T)
@@ -293,6 +294,27 @@ class GraphValue:
             values = np.maximum(values, np.where(ok, v, -np.inf))
         return si, nj, values
 
+    def entry_time(self, state: np.ndarray, node: int, steps: int) -> float:
+        """The time of flight of the best legal transfer from ``state`` to ``node``, or nan."""
+        g, ec, rc, cfg = self.graph, self.graph.env.config, self.graph.env.reward_config, \
+            self.graph.config
+        p0, v0, p1 = state[None, :2], state[None, 2:], g.points[node][None]
+        best, best_value = float("nan"), -np.inf
+        for t in cfg.entry_times:
+            if t / ec.time_step > ec.max_episode_steps - steps:
+                continue
+            depart, dv1, arrive = transfer(g.env.n, t, p0, v0, p1)
+            d1, d2 = float(np.linalg.norm(dv1)), float(np.linalg.norm(arrive))
+            limit = impulse_limit(cfg, g.env, t)
+            if d1 > limit or d2 > limit or not legal(
+                    g.env.n, t, p0, depart, cfg.entry_samples, ec.keep_out_radius,
+                    cfg.cone(ec.approach_cone_deg), ec.docking_radius, cfg.glide(ec))[0]:
+                continue
+            v = rc.gamma ** (t / ec.time_step) * g.value[node] - rc.fuel_weight * (d1 + d2)
+            if v > best_value:
+                best, best_value = t, v
+        return best
+
     def __call__(self, states: np.ndarray, steps: int) -> np.ndarray:
         states = np.atleast_2d(states)
         best = np.full(len(states), self.fallback, dtype=float)
@@ -331,13 +353,22 @@ class GraphPilot:
 
     A `Controller`. At the start it picks the node the chaser can best reach,
     the one maximising `GraphValue.entries`, and takes the graph's cheapest way
-    from there to the port. A sampling MPC with a short horizon flies towards
-    the current node, its value beyond the horizon the distance to that node;
-    within ``switch`` metres of it the next node becomes the target. Once the
-    chaser is inside the approach cone, the MPC flies the last metres with the
-    value of the slow descent (`GraphValue.final_approach`). If the chaser
-    makes no progress for ``patience`` steps, the way is planned again from
-    where it is.
+    from there to the port. A sampling MPC with a short horizon flies each leg;
+    within ``switch`` metres of the current node the next node becomes the
+    target. Once the chaser is inside the approach cone, the MPC flies the last
+    metres with the value of the slow descent (`GraphValue.final_approach`). If
+    the chaser makes no progress for ``patience`` steps, the way is planned
+    again from where it is.
+
+    With ``track`` (the default) each leg is the exact transfer from the state
+    where it begins to its node, in the graph's time of flight, and the MPC's
+    value beyond its horizon is the distance to where that arc is at the end of
+    the horizon, ``r_ref(t) = Phi_rr(t) p + Phi_rv(t) v0+``. The arc is mostly a
+    free coast, so tracking it costs little more than its two impulses. Without
+    it the value is the distance to the node itself: the horizon, 100 s, is
+    shorter than the legs, 200-800 s, so the MPC flew nearly straight at each
+    node against the Coriolis drift and spent 1.75 m/s where the graph's way
+    promised about 1.0.
 
     The graph as the planner's value, instead, did not dock: impulsive
     transfers promised what a thruster of 2 mm/s^2 cannot do, and the planner
@@ -348,13 +379,15 @@ class GraphPilot:
 
     def __init__(self, env: RendezvousEnv, graph: CWGraph, planner_config=None,
                  seed: int = 0, switch: float = 5.0, distance_weight: float = 0.2,
-                 patience: int = 60, docking_margin: float = 0.8):
+                 patience: int = 60, docking_margin: float = 0.8, track: bool = True,
+                 tolerance: float = 20.0):
         from dataclasses import replace
 
         from orbital_rendezvous.planning.mpc import PlannerConfig, SamplingPlanner
 
         self.graph, self.value = graph, GraphValue(graph)
         self.switch, self.distance_weight, self.patience = switch, distance_weight, patience
+        self.track, self.tolerance = track, tolerance
         settings = planner_config or PlannerConfig(horizon=10, block=2, init_std=0.3)
         # The planner's model docks only below a share of the true docking speed:
         # planned at the limit itself, the chaser arrived at 0.049-0.050 m/s, and a
@@ -368,6 +401,8 @@ class GraphPilot:
         self.way: list[int] = []
         self.final = False
         self.since = 0
+        # The leg being tracked: start position, departure velocity, first step, time of flight.
+        self.leg: tuple[np.ndarray, np.ndarray, int, float] | None = None
 
     def _inside_cone(self, state: np.ndarray) -> bool:
         return bool(np.isfinite(self.value.final_approach(np.atleast_2d(state))[0]))
@@ -378,20 +413,41 @@ class GraphPilot:
         self.since = 0
         if self.final:
             self.way = [0]
+            self.leg = None
             return
         si, nj, values = self.value.entries(state[None], steps)
         if len(nj) == 0 or not np.isfinite(values).any():
             # Nothing reachable: head for the nearest node and plan again there.
             distances = np.linalg.norm(self.graph.points[1:] - state[:2], axis=1)
             self.way = self.graph.path(1 + int(np.argmin(distances)))
+            self.leg = None
             return
         self.way = self.graph.path(int(nj[int(np.argmax(values))]))
+        self._begin_leg(state, steps, self.value.entry_time(state, self.way[0], steps))
+
+    def _begin_leg(self, state: np.ndarray, steps: int, flight: float) -> None:
+        """Track the exact transfer from ``state`` to the current node in ``flight`` seconds."""
+        if not self.track or not np.isfinite(flight) or self.way[0] == 0:
+            self.leg = None
+            return
+        depart, _, _ = transfer(self.graph.env.n, flight, state[None, :2], state[None, 2:],
+                                self.graph.points[self.way[0]][None])
+        self.leg = (state[:2].copy(), depart[0], steps, flight)
+
+    def _reference(self, steps: int) -> np.ndarray:
+        """Where the leg's arc is after ``steps`` steps of the episode; its node once over."""
+        start, depart, first, flight = self.leg
+        t = (steps - first) * self.graph.env.config.time_step
+        if t >= flight:
+            return self.graph.points[self.way[0]]
+        rr, rv, _, _ = blocks(self.graph.env.n, t)
+        return start @ rr.T + depart @ rv.T
 
     def _value(self, states: np.ndarray, steps: int) -> np.ndarray:
         if self.final:
             v = self.value.final_approach(states)
             return np.where(np.isfinite(v), v, -self.graph.env.reward_config.success_bonus)
-        target = self.graph.points[self.way[0]]
+        target = self.graph.points[self.way[0]] if self.leg is None else self._reference(steps)
         return -self.distance_weight * np.linalg.norm(states[:, :2] - target, axis=1)
 
     def __call__(self, env: RendezvousEnv, obs: np.ndarray) -> np.ndarray:
@@ -405,13 +461,22 @@ class GraphPilot:
         self.final = self._inside_cone(state)
         if self.final:
             self.way = [0]
+            self.leg = None
         else:
             target = self.graph.points[self.way[0]]
             gap = np.linalg.norm(state[:2] - target)
+            if self.leg is None:
+                lost = gap > self.graph.config.reach
+                patience = self.patience
+            else:
+                lost = np.linalg.norm(state[:2] - self._reference(env.steps)) > self.tolerance
+                patience = self.patience + self.leg[3] / env.config.time_step
             if self.way[0] != 0 and gap < self.switch:
+                node = self.way[0]
                 self.way = self.way[1:] or [0]
                 self.since = 0
-            elif self.since > self.patience or gap > self.graph.config.reach:
+                self._begin_leg(state, env.steps, self.graph.edge_time[node, self.way[0]])
+            elif self.since > patience or lost:
                 self.plan(state, env.steps)
         self.since += 1
         return self.planner(env, obs)

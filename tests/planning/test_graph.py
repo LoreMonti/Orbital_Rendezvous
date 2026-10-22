@@ -137,3 +137,36 @@ def test_the_descent_starts_only_inside_the_cone(graph):
     assert pilot._inside_cone(np.array([0.0, 10.0, 0.0, 0.0]))
     assert not pilot._inside_cone(np.array([0.0, 25.0, 0.0, 0.0]))   # mouth, outside the sphere
     assert not pilot._inside_cone(np.array([8.0, 8.0, 0.0, 0.0]))    # inside, off the cone
+
+
+def test_the_tracked_leg_runs_from_the_state_to_its_node_in_the_graphs_time(graph):
+    from orbital_rendezvous.planning.graph import GraphPilot
+
+    env = RendezvousEnv(STRICT)
+    pilot = GraphPilot(env, graph)
+    state = np.array([-120.0, -90.0, 0.01, -0.02])
+    pilot.plan(state, 5)
+    start, _, first, flight = pilot.leg
+    assert first == 5 and np.isfinite(flight)
+    np.testing.assert_allclose(pilot._reference(5), state[:2], atol=1e-9)
+    end = pilot._reference(5 + int(np.ceil(flight / env.config.time_step)))
+    np.testing.assert_allclose(end, graph.points[pilot.way[0]], atol=1e-9)
+    # Halfway the arc is a coast of the true dynamics, not a straight line.
+    half = 5 + int(flight / env.config.time_step) // 2
+    coast = state_transition(env.n, (half - 5) * env.config.time_step) @ np.append(
+        start, pilot.leg[1])
+    np.testing.assert_allclose(pilot._reference(half), coast[:2], atol=1e-9)
+
+
+def test_tracking_the_arcs_spends_less_than_flying_straight_at_the_nodes(graph):
+    from orbital_rendezvous.core.evaluation import rollout
+    from orbital_rendezvous.core.rewards import Outcome
+    from orbital_rendezvous.planning.graph import GraphPilot
+
+    env = RendezvousEnv(replace(STRICT, start_angle_range_deg=(170.0, 180.0)))
+    runs = {}
+    for track in (True, False):
+        with np.errstate(all="ignore"):
+            runs[track] = rollout(env, GraphPilot(env, graph, seed=0, track=track), 3)
+    assert runs[True].outcome is Outcome.DOCKED
+    assert runs[True].delta_v < 0.8 * runs[False].delta_v

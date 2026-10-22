@@ -499,7 +499,9 @@ Blocks 1–3 follow Starek, Pavone and co-authors (J. Guid. Control Dyn., 2017).
 - [x] The graph's arcs kept 5° inside the cone (`cone_margin_deg`): the teacher docks 197 of 200 (199 with thrust errors), its student **133 of 200, 43 of 47 from behind the station**, 137 with thrust errors. From the front it got worse, 15 of 41: the way in from the front is one long arc down the axis, entered at up to 0.24 m/s
 - [x] The glide slope on the graph's arcs inside the sphere, $`|\mathbf{v}| \le v_d + r/\tau`$ with $`\tau = 400`$ s (`glide_time`): the teacher docks 195 of 200 (198 with thrust errors); its student, 4000 flights, 136 of 200: from the front 31 of 41, but fewer from behind. Each change to the teacher moved the failures between directions and left the total near 130
 - [x] 12 000 flights, as in Step 20, the same teacher, two training seeds on the same flights: **180 and 173 of 200**, 39 and 40 of 47 from behind the station, 175 and 178 with thrust errors, 1.40–1.43 m/s, less than its teacher (1.75). Validation peaked at 92 and 83 of 100
-- [ ] Tune the cost of time, which now favours speed over fuel (1.87 m/s against 1.06–1.23 for the procedure)
+- [x] Where the fuel goes: the graph's way promised about 1.0 m/s from the start, the pilot spent 1.56 outside the cone and 0.18 inside, 1.75 m/s in 1050 s, sooner than the way's 1400 s
+- [x] The cost of time swept, $`\lambda`$ from 0 to 0.003 m/s per s: the ways got cheaper, 0.64 m/s at $`\lambda = 0`$, the flights did not, 1.75–1.80 m/s; below 0.0003 the ways outlast the flight's 3000 s and dockings fell to 147–158. A smaller weight on the distance to the node, 0.02 instead of 0.2, spent 1.01 m/s but docked 41
+- [x] The MPC tracks the leg's exact arc in time, its value the distance to $`\mathbf{r}_\text{ref}(t) = \Phi_{rr}(t)\,\mathbf{p}_0 + \Phi_{rv}(t)\,\mathbf{v}_0^{+}`$ at the end of the horizon, each leg starting from the chaser's state (`GraphPilot(track=True)`, the default): **198 of 200 on 1.05 m/s**, in 1460 s, no keep-out violation, two timeouts from 190 m out; 198 on 1.06 m/s with thrust errors, and on a second seed of the MPC
 
 *Lesson of block 5.* The way round the station, which nobody wrote, ended in a
 network: 173–180 of 200, where model-free reinforcement learning on the same
@@ -507,6 +509,13 @@ task reached a median of 118. Three changes to the teacher, each aimed at a
 measured failure, moved failures between directions; three times the data
 moved the total. Two seeds on the same flights agreed within seven dockings,
 enough to tell an effect of the data from the noise of one run.
+
+*Lesson of the fuel.* The obvious suspect, the cost of time in the graph, was
+innocent: measuring what the graph promised against what the flight spent
+showed the gap was in the flying, not in the plan. A horizon of 100 s cannot
+see a free arc of 400 s, so the MPC flew straight at each node against the
+Coriolis drift. Given the arc as a target in time it coasts, and the pilot went
+from 1.75 to 1.05 m/s and from 195 to 198 dockings with one change.
 
 *Lesson.* Used as a value, the graph promised what a weak thruster cannot do,
 and a planner that replans every step always found it better to wait. Used as

@@ -17,13 +17,14 @@ path goes round the left side; nobody wrote that.*
 
 **Key results**, on the 200 starts of Part 2, never seen:
 
-- the graph pilot docks **195 of 200**, **47 of 47 from behind the station**,
-  with no teacher and no way written by hand, in about 10 ms per decision; the
-  200 flights take under half a minute on a laptop, where Go-Explore needed
-  about 4 hours for 198;
+- the graph pilot docks **198 of 200**, **47 of 47 from behind the station**,
+  with no teacher and no way written by hand, on **1.05 m/s**, as little as
+  the classical procedure (1.06–1.23), in about 10 ms per decision; the 200
+  flights take under half a minute on a laptop, where Go-Explore needed about
+  4 hours for 198;
 - with a thrust error of 10 % in magnitude and 3° in direction on every step,
-  it docks **198 of 200**, where the plan found once by Go-Explore and flown
-  without replanning docked 9;
+  it still docks **198 of 200**, on 1.06 m/s, where the plan found once by
+  Go-Explore and flown without replanning docked 9;
 - distilled into **one neural network** by imitation with DART, on 12 000 of
   the pilot's flights, it gives a student that docks **173 and 180 of 200** on
   two training seeds, **39–40 of 47 from behind the station** where model-free
@@ -88,14 +89,46 @@ shortest path. Along it, each node gets a value in the units of the reward,
 $`V(\mathbf{p}) = \gamma^{T_\text{tot}/\Delta t}\cdot 100 - w_f\,\Delta v_\text{tot}`$.
 
 **4. The graph as a map** (`GraphPilot`). From its start the chaser picks the
-node it can best reach, and the graph's cheapest way from there. A sampling
-MPC with a horizon of 100 s flies towards the current node, its value beyond
-the horizon the distance to that node; within 5 m of it the next node becomes
-the target. Inside the cone the MPC flies the descent, valued by the glide
+node it can best reach, and the graph's cheapest way from there. Each leg is
+the exact transfer from the state where it begins to its node, in the graph's
+time of flight, and a sampling MPC with a horizon of 100 s tracks it: its value
+beyond the horizon is the distance to where the arc is at that instant,
+
+```math
+V(\mathbf{s}_{k+H}) = -w\,\big|\mathbf{r}_{k+H} - \mathbf{r}_\text{ref}(t_{k+H} - t_0)\big|,
+\qquad
+\mathbf{r}_\text{ref}(t) = \Phi_{rr}(t)\,\mathbf{p}_0 + \Phi_{rv}(t)\,\mathbf{v}_0^{+},
+```
+
+with $`w = 0.2`$ per metre and $`t_0`$ the start of the leg; within 5 m of the
+node the next leg begins, from the state the chaser is in. The arc is mostly a
+free coast, so tracking it costs little more than its two impulses. Inside the cone the MPC flies the descent, valued by the glide
 slope of the task, $`v(r) = v_d + r/\tau`$, which takes
 $`t(r) = \tau\,\ln(1 + r/(v_d\,\tau))`$. If the chaser makes no progress for 60
 steps, or drifts away from its target, the way is planned again from where it
-is. The MPC plans with a docking speed of 80 % of the true limit.
+is, or strays more than 20 m from its arc. The MPC plans with a docking speed
+of 80 % of the true limit.
+
+**Why the arc and not the node.** The MPC first flew towards the node itself,
+its value $`-w\,|\mathbf{r}_{k+H} - \mathbf{p}_j|`$. Its horizon, 100 s, is
+shorter than the legs, 200 to 800 s, so it could not see the free arc: it flew
+nearly straight at each node, against the Coriolis drift, and spent 1.75 m/s
+where the graph's way promised about 1.0. Lowering $`\lambda`$ made the way
+cheaper, not the flight:
+
+| $`\lambda`$ (m/s per s) | the graph's way | flown, to the node | docked |
+| --- | --- | --- | --- |
+| 0 | 0.64 m/s, 4200 s | 1.79 m/s | 158 |
+| 0.0001 | 0.75 m/s, 2200 s | 1.78 m/s | 147 |
+| 0.0003 | 0.89 m/s, 1600 s | 1.80 m/s | 191 |
+| 0.001 | 1.00 m/s, 1400 s | 1.75 m/s | 195 |
+
+(with small $`\lambda`$ the ways outlast the 3000 s of a flight). A smaller
+weight on the distance, $`w = 0.02`$, did save fuel, 1.01 m/s, but docked 41:
+the chaser arrived too late. Tracking the arc gives both, 198 on 1.05 m/s, in
+1460 s: the flight now keeps the graph's times, and it spends less than the
+way's 1.0 m/s promised because each leg starts from the chaser's velocity,
+not from rest at the node.
 
 **5. A network that flies like the pilot** (`planning/distill.py`). The graph
 pilot flies 12 000 training starts; every step records the observation and the
@@ -141,11 +174,16 @@ On the 200 unseen starts:
 | method | how it knows the way | docked | from behind | $`\Delta v`$ | time | computing |
 | --- | --- | --- | --- | --- | --- | --- |
 | V-bar procedure | written by hand | 200 | 47 / 47 | 1.06–1.23 m/s | 1400–1775 s | — |
-| **graph pilot** | **graph of exact manoeuvres** | **195** | **47 / 47** | 1.75 m/s | 1050 s | **10 ms per decision** |
-| **its student, one network** (two seeds) | **imitation of the graph pilot** | **173–180** | **39–40 / 47** | 1.40–1.43 m/s | 1020 s | under 1 ms per decision |
+| **graph pilot** | **graph of exact manoeuvres** | **198** | **47 / 47** | **1.05 m/s** | 1460 s | **9 ms per decision** |
+| graph pilot, flying straight at each node | the same | 195 | 47 / 47 | 1.75 m/s | 1050 s | 10 ms per decision |
+| **its student, one network** (two seeds) | **imitation of the pilot flying at the nodes** | **173–180** | **39–40 / 47** | 1.40–1.43 m/s | 1020 s | under 1 ms per decision |
 | Go-Explore as a planner | search from saved states | 198 | 46 / 47 | 1.88 m/s | 2035 s | 5.4 min per flight |
 | planner, value written by hand | search + geometry by hand | 195 | 45 / 47 | 1.13 m/s | 1260 s | 0.1 s per decision |
 | RL from scratch, median of six seeds | trial and error | 118 | 1–4 / 47 | — | — | — |
+
+A second seed of the MPC gives 198 on 1.06 m/s. The two failures are timeouts,
+from 190 m out near 90°, that reached the mouth of the cone too late. The
+student was distilled from the pilot that flew straight at each node.
 
 How the student got there, one change at a time:
 
@@ -166,15 +204,17 @@ With a thrust error of 10 % in magnitude and 3° in direction on every step:
 
 | method | docked |
 | --- | --- |
-| graph pilot, planning with a margin of 80 % on the docking speed | **198 / 200** |
+| graph pilot, tracking the arcs | **198 / 200**, 1.06 m/s |
+| graph pilot flying at the nodes, planning with a margin of 80 % on the docking speed | 198 / 200 |
 | its student, two seeds | **175 and 178 / 200** |
-| graph pilot, planning at the docking speed itself | 130 / 200, 69 crashes at the port |
+| graph pilot flying at the nodes, planning at the docking speed itself | 130 / 200, 69 crashes at the port |
 | Go-Explore's plan flown open loop | 9 / 200 |
 
-The five failures without errors are keep-out violations. Before the cone
-margin and the glide slope of the distillation (above), the pilot docked 198,
-and 199 with errors; slowing its way in cost it three dockings and made it
-something a network could learn.
+Flying at the nodes, the five failures without errors were keep-out
+violations; tracking the arcs, there are none. Before the cone margin and
+the glide slope of the distillation (above), the pilot flying at the nodes
+docked 198, and 199 with errors; slowing its way in cost it three dockings and
+made it something a network could learn.
 
 ## Discussion and limitations
 
@@ -183,23 +223,30 @@ not learn is solved by computing, from the dynamics, the exact manoeuvres
 between points and the cheapest way through them. No way is written by hand:
 the side round the station comes out of a shortest path. Flown as a map by a
 short-horizon MPC that replans, it is reliable, robust to thrust errors and
-fast enough for a flight computer.
+fast enough for a flight computer, and, once the MPC tracks the graph's arcs
+instead of flying straight at its nodes, as economical as the classical
+procedure.
 
 **Where learning comes in.** Blocks 1 to 4 are planning and control: a graph,
 a shortest path, an MPC. Block 5 brings learning back where it can work: the
 pilot can be asked what to do from any state, as the teacher of Step 20 could,
 and its student learns the way round the station, 39–40 of 47 from behind.
-At 173–180 of 200 it is short of its teacher, 195, and of Step 20's student,
+At 173–180 of 200 it is short of its teacher, 195 when it was distilled, and of Step 20's student,
 596 of 600, which learned from a hand-written plan; the amount of data
 mattered more than any change to the teacher.
 
-**Where it costs more.** 1.75 m/s against 1.06–1.23 for the procedure: the
-cost of time in the graph, $`\lambda = 0.001`$, and the approach to each node
-at speed favour a quick flight; the weight was not tuned.
+**Where the fuel went.** Flying straight at each node the pilot spent
+1.75 m/s against 1.06–1.23 for the procedure. The cost of time in the graph
+was the obvious suspect, and it was not: the graph's way promised 0.64 to
+1.0 m/s, depending on $`\lambda`$, and the flight spent 1.75–1.80 whatever it. A short horizon
+cannot see a free arc of several minutes; given the arc as its target in time,
+the same MPC flies it on 1.05 m/s. It is slower, 1460 s against 1050, and the
+student has not yet learned from it.
 
-**What is left out.** Impulses between nodes are an idealisation, met only
-because the MPC flies to each node rather than along its arc. Errors were
-tested on thrust only, not on navigation. The model is planar, linear and
+**What is left out.** Impulses between nodes are an idealisation: the
+thruster gives each one over tens of seconds, and the MPC, tracking the arc,
+absorbs the difference. Errors were tested on thrust only, not on
+navigation. The model is planar, linear and
 deterministic, on a circular orbit, as in Parts 1 and 2.
 
 **Where it is not novel.** Sampling-based planning on CWH dynamics with
@@ -275,7 +322,10 @@ pytest tests/planning/test_graph.py tests/planning/test_distill.py
   the port; a state with no legal way gets the fallback.
 - **Pilot.** From behind the station it docks round one side with no
   violation; it plans with the margin on the docking speed while the rule
-  stays the true one; the descent starts only inside the cone.
+  stays the true one; the descent starts only inside the cone. A tracked leg
+  starts at the chaser, ends on its node at the graph's time of flight, and
+  halfway is where the true dynamics coast it; from behind the station,
+  tracking the arcs spends less than four fifths of flying at the nodes.
 - **Student.** The mode names the side the way goes round, read from the node
   furthest round and not from the mouth of the cone; the labels are the
   teacher's commands, not the noisy thrust applied; the student keeps its
