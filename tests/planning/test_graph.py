@@ -130,6 +130,16 @@ def test_the_pilot_plans_with_a_margin_on_the_docking_speed(graph):
     assert env.config.docking_speed == STRICT.docking_speed      # the rule itself unchanged
 
 
+def test_the_pilot_plans_inside_a_narrower_corridor(graph):
+    from orbital_rendezvous.planning.graph import GraphPilot
+
+    env = RendezvousEnv(STRICT)
+    pilot = GraphPilot(env, graph, cone_margin_deg=5.0, keep_out_margin=1.0)
+    assert pilot.planner.env.config.approach_cone_deg == pytest.approx(10.0)
+    assert pilot.planner.env.config.keep_out_radius == pytest.approx(21.0)
+    assert env.config.approach_cone_deg == 15.0 and env.config.keep_out_radius == 20.0
+
+
 def test_the_descent_starts_only_inside_the_cone(graph):
     from orbital_rendezvous.planning.graph import GraphPilot
 

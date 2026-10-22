@@ -18,13 +18,15 @@ path goes round the left side; nobody wrote that.*
 **Key results**, on the 200 starts of Part 2, never seen:
 
 - the graph pilot docks **198 of 200**, **47 of 47 from behind the station**,
-  with no teacher and no way written by hand, on **1.05 m/s**, as little as
-  the classical procedure (1.06–1.23), in about 10 ms per decision; the 200
+  with no teacher and no way written by hand, on **1.11 m/s**, within the
+  classical procedure's 1.06–1.23, in about 10 ms per decision; the 200
   flights take under half a minute on a laptop, where Go-Explore needed about
   4 hours for 198;
-- with a thrust error of 10 % in magnitude and 3° in direction on every step,
-  it still docks **198 of 200**, on 1.06 m/s, where the plan found once by
-  Go-Explore and flown without replanning docked 9;
+- flying on a **Kalman estimate** from a sensor off by up to 5 % of the
+  range, it docks **200 of 200**, and **192** with thrust errors of 10 % and
+  3° on top, where the classical procedure docks 190 and 169; with thrust
+  errors alone, 198, where the plan found once by Go-Explore and flown
+  without replanning docked 9;
 - distilled into **one neural network** by imitation with DART, on 12 000 of
   the pilot's flights, it gives a student that docks **173 and 180 of 200** on
   two training seeds, **39–40 of 47 from behind the station** where model-free
@@ -102,12 +104,15 @@ V(\mathbf{s}_{k+H}) = -w\,\big|\mathbf{r}_{k+H} - \mathbf{r}_\text{ref}(t_{k+H} 
 
 with $`w = 0.2`$ per metre and $`t_0`$ the start of the leg; within 5 m of the
 node the next leg begins, from the state the chaser is in. The arc is mostly a
-free coast, so tracking it costs little more than its two impulses. Inside the cone the MPC flies the descent, valued by the glide
+free coast, so tracking it costs little more than its two impulses. Inside
+the cone the MPC flies the descent, valued by the glide
 slope of the task, $`v(r) = v_d + r/\tau`$, which takes
 $`t(r) = \tau\,\ln(1 + r/(v_d\,\tau))`$. If the chaser makes no progress for 60
 steps, or drifts away from its target, the way is planned again from where it
-is, or strays more than 20 m from its arc. The MPC plans with a docking speed
-of 80 % of the true limit.
+is, or strays more than 20 m from its arc. The MPC plans inside margins on
+every limit of the task: a docking speed of 80 % of the true one, a cone of
+10° instead of 15°, a keep-out sphere of 21 m instead of 20; the rule that
+judges the flight is the true one.
 
 **Why the arc and not the node.** The MPC first flew towards the node itself,
 its value $`-w\,|\mathbf{r}_{k+H} - \mathbf{p}_j|`$. Its horizon, 100 s, is
@@ -146,6 +151,43 @@ the rim itself the student, a couple of degrees off, entered the sphere outside
 the cone 62 times in 200; along one fast arc down the axis it could not hold
 the cone from the front.
 
+**6. Navigation.** Up to here the pilot read the true state. A real chaser
+measures its position relative to the target, with a lidar or a camera, and
+estimates its velocity (`core/navigation.py`). The sensor measures the
+position every step with an error that grows with the range,
+
+```math
+\mathbf{z}_k = \mathbf{r}_k + \boldsymbol{\varepsilon}_k,
+\qquad
+\boldsymbol{\varepsilon}_k \sim \mathcal{N}\big(0,\ \sigma_k^2 I\big),
+\qquad
+\sigma_k = \max\big(\sigma_0,\ \kappa\,|\mathbf{r}_k|\big),
+```
+
+with $`\sigma_0 = 2`$ cm, and a Kalman filter on the exact step, the thrust
+commanded known, estimates the state:
+
+```math
+\hat{\mathbf{s}}^-_{k+1} = \Phi\,\hat{\mathbf{s}}_k + \Gamma\,\mathbf{u}_k,
+\qquad
+P^-_{k+1} = \Phi P_k \Phi^\top + Q,
+```
+
+```math
+K = P^- H^\top \big(H P^- H^\top + \sigma_k^2 I\big)^{-1},
+\qquad
+\hat{\mathbf{s}} = \hat{\mathbf{s}}^- + K\big(\mathbf{z} - H\hat{\mathbf{s}}^-\big),
+\qquad
+H = [\,I_2\ \ 0\,].
+```
+
+$`Q`$ is the uncertainty of the thrust applied, 10 % of the command when thrust
+errors are on, and the filter starts from the first measurement with its
+velocity unknown to 0.05 m/s. The controller sees the estimate; the physics
+and the rule see the true state. At $`\kappa = 5\ \%`$ the sensor is off by
+1 m at the rim of the sphere, where the cone, less the graph's margin, is
+1.7 m wide either side of the axis.
+
 **What did not work first: the graph as the planner's value.** The design
 began with the graph's value at the end of the MPC's horizon, as in Step 26.
 It did not dock once, in four forms, each failing for a measured reason:
@@ -174,16 +216,18 @@ On the 200 unseen starts:
 | method | how it knows the way | docked | from behind | $`\Delta v`$ | time | computing |
 | --- | --- | --- | --- | --- | --- | --- |
 | V-bar procedure | written by hand | 200 | 47 / 47 | 1.06–1.23 m/s | 1400–1775 s | — |
-| **graph pilot** | **graph of exact manoeuvres** | **198** | **47 / 47** | **1.05 m/s** | 1460 s | **9 ms per decision** |
+| **graph pilot** | **graph of exact manoeuvres** | **198** | **47 / 47** | **1.11 m/s** | 1525 s | **8 ms per decision** |
+| graph pilot, on the true corridor | the same | 198 | 47 / 47 | 1.05 m/s | 1460 s | 9 ms per decision |
 | graph pilot, flying straight at each node | the same | 195 | 47 / 47 | 1.75 m/s | 1050 s | 10 ms per decision |
 | **its student, one network** (two seeds) | **imitation of the pilot flying at the nodes** | **173–180** | **39–40 / 47** | 1.40–1.43 m/s | 1020 s | under 1 ms per decision |
 | Go-Explore as a planner | search from saved states | 198 | 46 / 47 | 1.88 m/s | 2035 s | 5.4 min per flight |
 | planner, value written by hand | search + geometry by hand | 195 | 45 / 47 | 1.13 m/s | 1260 s | 0.1 s per decision |
 | RL from scratch, median of six seeds | trial and error | 118 | 1–4 / 47 | — | — | — |
 
-A second seed of the MPC gives 198 on 1.06 m/s. The two failures are timeouts,
-from 190 m out near 90°, that reached the mouth of the cone too late. The
-student was distilled from the pilot that flew straight at each node.
+On the true corridor a second seed of the MPC gives 198 on 1.06 m/s. The two
+failures are timeouts, from 190 m out near 90°, that reached the mouth of the
+cone too late. The student was distilled from the pilot that flew straight at
+each node.
 
 How the student got there, one change at a time:
 
@@ -204,14 +248,43 @@ With a thrust error of 10 % in magnitude and 3° in direction on every step:
 
 | method | docked |
 | --- | --- |
-| graph pilot, tracking the arcs | **198 / 200**, 1.06 m/s |
+| graph pilot | **198 / 200**, 1.12 m/s |
+| graph pilot, on the true corridor | 198 / 200, 1.06 m/s |
 | graph pilot flying at the nodes, planning with a margin of 80 % on the docking speed | 198 / 200 |
 | its student, two seeds | **175 and 178 / 200** |
 | graph pilot flying at the nodes, planning at the docking speed itself | 130 / 200, 69 crashes at the port |
 | Go-Explore's plan flown open loop | 9 / 200 |
 
 Flying at the nodes, the five failures without errors were keep-out
-violations; tracking the arcs, there are none. Before the cone margin and
+violations; tracking the arcs, there are none.
+
+On a navigation estimate, with the sensor off by $`\kappa`$ of the range
+(`scripts/navigation_eval.py`), against the V-bar procedure on the same
+estimates:
+
+| $`\kappa`$ | graph pilot | V-bar | graph pilot, thrust errors | V-bar, thrust errors |
+| --- | --- | --- | --- | --- |
+| 0 (2 cm) | 200, 1.12 m/s | 200, 1.06 m/s | 200, 1.14 m/s | 200, 1.06 m/s |
+| 1 % | 200, 1.16 m/s | 200, 1.06 m/s | 200, 1.17 m/s | 200, 1.04 m/s |
+| 2 % | 200, 1.21 m/s | 200, 1.05 m/s | 200, 1.21 m/s | 200, 1.04 m/s |
+| 3 % | 200, 1.25 m/s | 200, 1.06 m/s | 198, 1.26 m/s | 195, 1.04 m/s |
+| 5 % | **200**, 1.34 m/s | 190, 1.07 m/s | **192**, 1.35 m/s | 169, 1.05 m/s |
+
+![Dockings and fuel against the navigation error](assets/navigation.png)
+
+*Left: dockings as the sensor's error grows; dashed, with thrust errors too.
+Right: the median fuel of the dockings.*
+
+The estimate is off by a median of 2 to 19 cm inside the sphere. The first
+pilot to fly on it planned on the true corridor, and it was the weaker of
+the two: with thrust errors, 187 at 1 % and 178 at 2 %, against the
+procedure's 200, and 151 at 5 %. All its failures were keep-out violations,
+in three places: in the last metre at the port, where the cone is 0.3 m
+wide either side; on the rim of the cone at 20 m; and beside the sphere, at
+70–80° from the axis, on the way round. Planned on the true corridor, the
+chaser skimmed its edges; the procedure, sliding down the axis, never comes
+near them. The margins of block 4 on the cone and the sphere took the
+violations at 2 % from 22 to none, for 0.06 m/s more without errors. Before the cone margin and
 the glide slope of the distillation (above), the pilot flying at the nodes
 docked 198, and 199 with errors; slowing its way in cost it three dockings and
 made it something a network could learn.
@@ -223,30 +296,38 @@ not learn is solved by computing, from the dynamics, the exact manoeuvres
 between points and the cheapest way through them. No way is written by hand:
 the side round the station comes out of a shortest path. Flown as a map by a
 short-horizon MPC that replans, it is reliable, robust to thrust errors and
-fast enough for a flight computer, and, once the MPC tracks the graph's arcs
-instead of flying straight at its nodes, as economical as the classical
-procedure.
+to a noisy estimate of its state, fast enough for a flight computer, and,
+once the MPC tracks the graph's arcs instead of flying straight at its
+nodes, as economical as the classical procedure.
 
 **Where learning comes in.** Blocks 1 to 4 are planning and control: a graph,
 a shortest path, an MPC. Block 5 brings learning back where it can work: the
 pilot can be asked what to do from any state, as the teacher of Step 20 could,
 and its student learns the way round the station, 39–40 of 47 from behind.
-At 173–180 of 200 it is short of its teacher, 195 when it was distilled, and of Step 20's student,
-596 of 600, which learned from a hand-written plan; the amount of data
+At 173–180 of 200 it is short of its teacher, 195 when it was distilled, and
+of Step 20's student, 596 of 600, which learned from a hand-written plan; the amount of data
 mattered more than any change to the teacher.
 
 **Where the fuel went.** Flying straight at each node the pilot spent
 1.75 m/s against 1.06–1.23 for the procedure. The cost of time in the graph
 was the obvious suspect, and it was not: the graph's way promised 0.64 to
-1.0 m/s, depending on $`\lambda`$, and the flight spent 1.75–1.80 whatever it. A short horizon
-cannot see a free arc of several minutes; given the arc as its target in time,
-the same MPC flies it on 1.05 m/s. It is slower, 1460 s against 1050, and the
-student has not yet learned from it.
+1.0 m/s, depending on $`\lambda`$, and the flight spent 1.75–1.80 whatever
+it. A short horizon cannot see a free arc of several minutes; given the arc
+as its target in time, the same MPC flies it on 1.05 m/s, and 1.11 inside the
+margins of the corridor. It is slower, 1525 s against 1050, and the student
+has not yet learned from it.
+
+**Where the procedure is still better.** On a noisy estimate the pilot pays
+in fuel, 1.12 to 1.34 m/s as the error grows, where the procedure's stays at
+1.05: the MPC corrects every error it sees, the procedure's LQR on the axis
+lets small ones be. The procedure was not given margins; it fails only at
+3–5 %, and probably would gain from them as the pilot did.
 
 **What is left out.** Impulses between nodes are an idealisation: the
 thruster gives each one over tens of seconds, and the MPC, tracking the arc,
-absorbs the difference. Errors were tested on thrust only, not on
-navigation. The model is planar, linear and
+absorbs the difference. The navigation errors are white and the filter's
+model exact, so the filter is as good as it can be; a real sensor has biases
+and a real filter an imperfect model. The model is planar, linear and
 deterministic, on a circular orbit, as in Parts 1 and 2.
 
 **Where it is not novel.** Sampling-based planning on CWH dynamics with
@@ -265,11 +346,14 @@ the root of the repository.
 | --- | --- |
 | `graph_eval.py` | the graph pilot on the 200 unseen starts, with optional thrust errors; adds a row to `assets/graph_pilot.json` |
 | `graph_map.py` | the figure above: the nodes and the cheapest way in from two starts |
+| `navigation_eval.py` | the pilot and the procedure on a Kalman estimate, for a range of sensor errors, with and without thrust errors; resumable; writes `assets/navigation.json` and the figure |
 | `distill.py` | block 5: collects the pilot's flights with DART noise, trains the student, evaluates it; resumable by phase |
 
 ```bash
 python studies/3_graph_planner/scripts/graph_eval.py                                  # about 20 s
 python studies/3_graph_planner/scripts/graph_eval.py --thrust-error 0.1 --angle-error 3
+python studies/3_graph_planner/scripts/graph_eval.py --nav-error 0.01
+caffeinate -ims python studies/3_graph_planner/scripts/navigation_eval.py   # about 12 min
 python studies/3_graph_planner/scripts/graph_map.py
 caffeinate -ims python studies/3_graph_planner/scripts/distill.py --run runs/distill/seed0   # about 1 h 15 min
 ```
@@ -291,22 +375,24 @@ print(rollout(env, pilot, seed=10_000).outcome)
 
 ```
 studies/3_graph_planner/
-├── README.md            # this write-up
+├── README.md                # this write-up
 ├── scripts/
-│   ├── graph_eval.py    # the graph pilot on the 200 unseen starts
-│   ├── graph_map.py     # the map figure
-│   └── distill.py       # the pilot distilled into one network
-└── assets/              # graph_map.png, graph_pilot.json, student.json
+│   ├── graph_eval.py        # the graph pilot on the 200 unseen starts
+│   ├── graph_map.py         # the map figure
+│   ├── navigation_eval.py   # the pilot and the procedure on a noisy estimate
+│   └── distill.py           # the pilot distilled into one network
+└── assets/                  # figures, graph_pilot.json, navigation.json, student.json
 ```
 
 The graph and the pilot are in `src/orbital_rendezvous/planning/graph.py`, the
-student in `planning/distill.py`; the
-sampling MPC they use is Part 2's `planning/mpc.py`.
+student in `planning/distill.py`, the sensor and the filter in
+`core/navigation.py`, beside the environment, since any controller can fly on
+them; the sampling MPC they use is Part 2's `planning/mpc.py`.
 
 ## Tests
 
 ```bash
-pytest tests/planning/test_graph.py tests/planning/test_distill.py
+pytest tests/planning/test_graph.py tests/planning/test_distill.py tests/core/test_navigation.py
 ```
 
 - **Edges.** A transfer flown with the closed-form propagation lands on its
@@ -321,11 +407,17 @@ pytest tests/planning/test_graph.py tests/planning/test_distill.py
   cheapest way goes round one side only; down the cone the value grows towards
   the port; a state with no legal way gets the fallback.
 - **Pilot.** From behind the station it docks round one side with no
-  violation; it plans with the margin on the docking speed while the rule
-  stays the true one; the descent starts only inside the cone. A tracked leg
+  violation; it plans with the margins on the docking speed, the cone and the
+  sphere while the rule stays the true one; the descent starts only inside the cone. A tracked leg
   starts at the chaser, ends on its node at the graph's time of flight, and
   halfway is where the true dynamics coast it; from behind the station,
   tracking the arcs spends less than four fifths of flying at the nodes.
+- **Navigation.** The sensor's error grows with the range above its floor;
+  without noise the filter follows the true state, velocity included, which
+  a wrong transition or a sign in the gain would break; with noise its
+  estimate is off by less than half the raw measurement; the controller sees
+  the estimate, and its observation is built from it, while the environment
+  steps and judges the true state.
 - **Student.** The mode names the side the way goes round, read from the node
   furthest round and not from the mouth of the cone; the labels are the
   teacher's commands, not the noisy thrust applied; the student keeps its

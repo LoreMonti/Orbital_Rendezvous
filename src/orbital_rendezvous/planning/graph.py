@@ -380,7 +380,8 @@ class GraphPilot:
     def __init__(self, env: RendezvousEnv, graph: CWGraph, planner_config=None,
                  seed: int = 0, switch: float = 5.0, distance_weight: float = 0.2,
                  patience: int = 60, docking_margin: float = 0.8, track: bool = True,
-                 tolerance: float = 20.0):
+                 tolerance: float = 20.0, cone_margin_deg: float = 5.0,
+                 keep_out_margin: float = 1.0):
         from dataclasses import replace
 
         from orbital_rendezvous.planning.mpc import PlannerConfig, SamplingPlanner
@@ -392,9 +393,15 @@ class GraphPilot:
         # The planner's model docks only below a share of the true docking speed:
         # planned at the limit itself, the chaser arrived at 0.049-0.050 m/s, and a
         # thrust off by 10 % turned 69 dockings in 200 into crashes.
-        model = RendezvousEnv(replace(env.config,
-                                      docking_speed=docking_margin * env.config.docking_speed),
-                              env.reward_config)
+        # Its corridor, too, is narrower than the true one, by cone_margin_deg and
+        # keep_out_margin. Planned on the true corridor, the chaser skimmed its
+        # edges, and flying on a navigation estimate off by 2 % of the range, with
+        # thrust errors, it entered the sphere outside the cone 22 times in 200: at
+        # the port, on the rim of the cone, beside the sphere. With the margin, none.
+        model = RendezvousEnv(replace(
+            env.config, docking_speed=docking_margin * env.config.docking_speed,
+            approach_cone_deg=env.config.approach_cone_deg - cone_margin_deg,
+            keep_out_radius=env.config.keep_out_radius + keep_out_margin), env.reward_config)
         self.planner = SamplingPlanner(model, PlannerConfig(**{**settings.__dict__,
                                                                "value": "graph"}),
                                        seed=seed, value_fn=self._value)

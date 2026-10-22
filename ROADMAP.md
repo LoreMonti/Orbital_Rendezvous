@@ -8,7 +8,7 @@ parts, and the code refers to them by number.
 
 - [Part 1 — Free docking](#part-1--free-docking), Steps 0–13 ([README](studies/1_free_docking/README.md))
 - [Part 2 — Through a port](#part-2--through-a-port), Steps 14–27 ([README](studies/2_oriented_port/README.md))
-- [Part 3 — Graph planner](#part-3--graph-planner), Step 28 ([README](studies/3_graph_planner/README.md))
+- [Part 3 — Graph planner](#part-3--graph-planner), Steps 28–29 ([README](studies/3_graph_planner/README.md))
 
 # Part 1 — Free docking
 
@@ -526,6 +526,24 @@ robust to the errors it does not model, 130 to 199 of 200; and planning on
 the right physics, the exact transfers, did in a second what trial and error,
 learned values and minutes of search did not.
 
+## Step 29 — Navigation: flying on an estimate
+
+Design and results in the [README of Part 3](studies/3_graph_planner/README.md), block 6.
+
+- [x] `core/navigation.py`: a sensor measuring the position each step, off by $`\sigma = \max(2\ \text{cm},\ \kappa\,r)`$, and a Kalman filter on the exact CW step with the thrust commanded known; the controller sees the estimate through a view of the environment, the physics and the rule see the true state. `ThrustError` moved here from `graph_eval.py`
+- [x] `scripts/navigation_eval.py`: the graph pilot and the V-bar procedure on the 200 unseen starts, $`\kappa`$ from 0 to 5 %, with and without thrust errors of 10 % and 3°; `graph_eval.py --nav-error`
+- [x] First sweep, the pilot planning on the true corridor: 199, 198, 191, 178 at 1, 2, 3, 5 %, and with thrust errors 187, 178, 169, 151, where the procedure docked 200 up to 2 % and 169 at 5 % with thrust errors. Every failure a keep-out violation, at three places: the last metre at the port (15–29° off the axis), the rim of the cone at 20 m, beside the sphere at 70–80°
+- [x] Margins on the corridor in the MPC's model, as on the docking speed: a cone of 10° and a sphere of 21 m (`GraphPilot(cone_margin_deg=5, keep_out_margin=1)`, the default). At 2 % with thrust errors, 22 violations to none. Without errors 198 on 1.11 m/s (1.05 without margins)
+- [x] With the margins: **200 of 200 up to 5 %**, against the procedure's 190; with thrust errors 200 up to 2 %, 198 at 3 %, **192 at 5 %**, against 200, 195, 169. The pilot pays in fuel, 1.12 to 1.35 m/s, where the procedure stays at 1.04–1.07
+
+*Lesson.* A new error showed a weakness the old ones had hidden: with the
+true state the pilot could skim the corridor's edges safely, and with an
+estimate a few centimetres off it could not. It was the same lesson as the
+docking speed in Step 28, a margin on a hard limit is what makes a controller
+robust to errors it does not model, and the margin had to be on every limit,
+not on one. The procedure needed none because it flies down the middle of
+the cone; the planner, free to go anywhere legal, goes to the edges.
+
 # Possible extensions
 
 In order of priority. Each would be a step of its own, with the same rules:
@@ -588,9 +606,11 @@ tries Go-Explore. Other families of methods, if that is not enough, in order:
 
 ## 4. Robustness
 
-- [ ] Navigation noise on the observed state, and thrust errors in magnitude and
-  direction.
-- [ ] Measure how the agent and the LQR degrade as the noise grows.
+- [x] Navigation noise on the observed state, and thrust errors in magnitude and
+  direction: for the graph pilot and the V-bar procedure, Step 29.
+- [ ] Measure how the learned agents degrade as the noise grows (the
+  distilled student first), and a sensor with biases and a filter with an
+  imperfect model.
 
 ## 5. Perturbations
 

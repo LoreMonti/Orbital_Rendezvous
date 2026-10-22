@@ -28,10 +28,12 @@ crashes (right), from the same starting point never seen in training.*
 - **Part 3, a graph of exact manoeuvres:** the closed-form transfers between
   points round the station, kept where legal, give every cheapest way in;
   tracked arc by arc by a short-horizon planner, they dock **198 of 200**, 47
-  of 47 from behind the station, on **1.05 m/s**, as little as the classical
-  procedure, in 10 ms per decision, and 198 with a 10 % error on every thrust;
-  **one neural network** distilled from an earlier version of that pilot
-  docks **173–180 of 200** on two seeds, 39–40 of 47 from behind.
+  of 47 from behind the station, on **1.11 m/s**, within the classical
+  procedure's 1.06–1.23, in 10 ms per decision; on a Kalman estimate from a
+  sensor off by 5 % of the range it docks **200**, and **192** with thrust
+  errors too, where the procedure docks 190 and 169; **one neural network**
+  distilled from an earlier version of that pilot docks **173–180 of 200** on
+  two seeds, 39–40 of 47 from behind.
 
 ## Contents
 
@@ -95,8 +97,10 @@ the starts each method docks.
 | 1 | PPO agent | 199 / 200 | 0.98 m/s |
 | 1 | fastest LQR that never crashes | 200 / 200 | 1.05 m/s |
 | 2 | V-bar procedure | 200 / 200 | 1.06–1.23 m/s |
-| 3 | graph pilot, tracking its arcs, 9 ms per decision | 198 / 200 | 1.05 m/s |
-| 3 | the same, 10 % thrust error | 198 / 200 | 1.06 m/s |
+| 3 | graph pilot, tracking its arcs, 8 ms per decision | 198 / 200 | 1.11 m/s |
+| 3 | the same, 10 % thrust error | 198 / 200 | 1.12 m/s |
+| 3 | the same, sensor off by 5 % of the range, and thrust errors | 192 / 200 | 1.35 m/s |
+| 2 | V-bar procedure, sensor off by 5 % of the range, and thrust errors | 169 / 200 | 1.05 m/s |
 | 3 | graph pilot flying straight at each node | 195 / 200 | 1.75 m/s |
 | 3 | one network distilled from the pilot flying at the nodes, two seeds | 173–180 / 200 | 1.40–1.43 m/s |
 | 2 | Go-Explore as a planner, 5 min per flight | 198 / 200 | 1.88 m/s |
@@ -114,7 +118,8 @@ fastest and most robust computes it, from the exact manoeuvres of the dynamics
 (Part 3), nearly matching the classical procedure's reliability on as little
 fuel, once the planner tracks the graph's arcs in time instead of flying
 straight at its nodes. The model is planar, linear and deterministic, on
-a circular orbit, with no perturbations and no navigation errors. Running a
+a circular orbit, with no perturbations; navigation errors are white noise
+on a Kalman filter with an exact model (Part 3). Running a
 reinforcement learning agent on Clohessy-Wiltshire dynamics, planning on them,
 and Go-Explore are all established; what this project adds is a careful
 comparison of them on one task. Each part discusses its own results.
@@ -183,13 +188,13 @@ pytest
 ruff check .
 ```
 
-241 tests pin the invariants that would catch a silent error: the dynamics
+246 tests pin the invariants that would catch a silent error: the dynamics
 against the closed form (a sign flip in the Coriolis term or a missing factor
 of $`n`$ produces plausible trajectories), every outcome of the environment,
 the shaping reward's telescoping sum, the baselines against the Riccati
 equation and the exact transfer, the rule of the corridor, the curricula, the
 mirror, the planners' scores against what the environment pays, Go-Explore's
-dockings replayed from a fresh reset, and the graph's transfers landing on
+dockings replayed from a fresh reset, the Kalman filter against the true state, and the graph's transfers landing on
 their nodes. Each part lists the groups behind it.
 
 ## Roadmap

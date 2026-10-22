@@ -7,9 +7,9 @@
     "docked": 198,
     "timeout": 2
    },
-   "delta_v_median": 1.046593895410726,
-   "time_median": 1460.0,
-   "ms_per_decision": 8.085511799756654,
+   "delta_v_median": 1.1117232084801059,
+   "time_median": 1525.0,
+   "ms_per_decision": 8.342389362485132,
    "by_sector": [
     {
      "from_deg": 0.0,
@@ -44,9 +44,9 @@
     "timeout": 2,
     "docked": 198
    },
-   "delta_v_median": 1.06401356317302,
-   "time_median": 1470.0,
-   "ms_per_decision": 8.668898212451346,
+   "delta_v_median": 1.1169579998507306,
+   "time_median": 1510.0,
+   "ms_per_decision": 8.817766327095727,
    "by_sector": [
     {
      "from_deg": 0.0,

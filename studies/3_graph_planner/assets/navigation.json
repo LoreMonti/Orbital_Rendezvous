@@ -1,0 +1,347 @@
+{
+ "results": {
+  "graph pilot, kappa 0": {
+   "controller": "graph pilot",
+   "kappa": 0.0,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.1244400519602094,
+   "time_median": 1510.0,
+   "estimate_error_median": 0.01124817650390723,
+   "estimate_error_inside_sphere": 0.010503648346856355
+  },
+  "V-bar procedure, kappa 0": {
+   "controller": "V-bar procedure",
+   "kappa": 0.0,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.057453819291751,
+   "time_median": 1775.0,
+   "estimate_error_median": 0.011136804206074886,
+   "estimate_error_inside_sphere": 0.010606702837074725
+  },
+  "graph pilot, kappa 0.005": {
+   "controller": "graph pilot",
+   "kappa": 0.005,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.1377175950532945,
+   "time_median": 1495.0,
+   "estimate_error_median": 0.0804283639727486,
+   "estimate_error_inside_sphere": 0.01831384900427868
+  },
+  "V-bar procedure, kappa 0.005": {
+   "controller": "V-bar procedure",
+   "kappa": 0.005,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.05971756196536,
+   "time_median": 1780.0,
+   "estimate_error_median": 0.056735063250415975,
+   "estimate_error_inside_sphere": 0.022179342315450542
+  },
+  "graph pilot, kappa 0.01": {
+   "controller": "graph pilot",
+   "kappa": 0.01,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.1578964306488926,
+   "time_median": 1485.0,
+   "estimate_error_median": 0.15614827225411554,
+   "estimate_error_inside_sphere": 0.03363711593867881
+  },
+  "V-bar procedure, kappa 0.01": {
+   "controller": "V-bar procedure",
+   "kappa": 0.01,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.0632883768026673,
+   "time_median": 1780.0,
+   "estimate_error_median": 0.10163811278504503,
+   "estimate_error_inside_sphere": 0.03924623596395005
+  },
+  "graph pilot, kappa 0.02": {
+   "controller": "graph pilot",
+   "kappa": 0.02,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.2125002936753204,
+   "time_median": 1520.0,
+   "estimate_error_median": 0.2925476983989889,
+   "estimate_error_inside_sphere": 0.0640450193368095
+  },
+  "V-bar procedure, kappa 0.02": {
+   "controller": "V-bar procedure",
+   "kappa": 0.02,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.0535735161010393,
+   "time_median": 1780.0,
+   "estimate_error_median": 0.19100083409130725,
+   "estimate_error_inside_sphere": 0.07067213015233198
+  },
+  "graph pilot, kappa 0.03": {
+   "controller": "graph pilot",
+   "kappa": 0.03,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.2506503016717754,
+   "time_median": 1505.0,
+   "estimate_error_median": 0.4396434728288427,
+   "estimate_error_inside_sphere": 0.09204066792130389
+  },
+  "V-bar procedure, kappa 0.03": {
+   "controller": "V-bar procedure",
+   "kappa": 0.03,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.0571993233877752,
+   "time_median": 1790.0,
+   "estimate_error_median": 0.2868581290450247,
+   "estimate_error_inside_sphere": 0.09965573733586028
+  },
+  "graph pilot, kappa 0.05": {
+   "controller": "graph pilot",
+   "kappa": 0.05,
+   "thrust_error": false,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.3442004089490358,
+   "time_median": 1520.0,
+   "estimate_error_median": 0.7625875841590993,
+   "estimate_error_inside_sphere": 0.16089067559921505
+  },
+  "V-bar procedure, kappa 0.05": {
+   "controller": "V-bar procedure",
+   "kappa": 0.05,
+   "thrust_error": false,
+   "docked": 190,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 190,
+    "keep-out violation": 10
+   },
+   "delta_v_median": 1.0747783028834454,
+   "time_median": 1790.0,
+   "estimate_error_median": 0.5018379278844398,
+   "estimate_error_inside_sphere": 0.1673001691718873
+  },
+  "graph pilot, kappa 0, thrust error": {
+   "controller": "graph pilot",
+   "kappa": 0.0,
+   "thrust_error": true,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.142977057720334,
+   "time_median": 1500.0,
+   "estimate_error_median": 0.01652342600309651,
+   "estimate_error_inside_sphere": 0.017255703069856212
+  },
+  "V-bar procedure, kappa 0, thrust error": {
+   "controller": "V-bar procedure",
+   "kappa": 0.0,
+   "thrust_error": true,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.056316771124448,
+   "time_median": 1790.0,
+   "estimate_error_median": 0.014733024947707334,
+   "estimate_error_inside_sphere": 0.012147454763989792
+  },
+  "graph pilot, kappa 0.005, thrust error": {
+   "controller": "graph pilot",
+   "kappa": 0.005,
+   "thrust_error": true,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.1442303356073977,
+   "time_median": 1505.0,
+   "estimate_error_median": 0.11444203439008149,
+   "estimate_error_inside_sphere": 0.028188459537639952
+  },
+  "V-bar procedure, kappa 0.005, thrust error": {
+   "controller": "V-bar procedure",
+   "kappa": 0.005,
+   "thrust_error": true,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.0501130410318567,
+   "time_median": 1790.0,
+   "estimate_error_median": 0.07516443625006916,
+   "estimate_error_inside_sphere": 0.024852485713123457
+  },
+  "graph pilot, kappa 0.01, thrust error": {
+   "controller": "graph pilot",
+   "kappa": 0.01,
+   "thrust_error": true,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.1705107329199849,
+   "time_median": 1510.0,
+   "estimate_error_median": 0.21008316735329913,
+   "estimate_error_inside_sphere": 0.049223468641938266
+  },
+  "V-bar procedure, kappa 0.01, thrust error": {
+   "controller": "V-bar procedure",
+   "kappa": 0.01,
+   "thrust_error": true,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.0443117279642835,
+   "time_median": 1790.0,
+   "estimate_error_median": 0.13157288076341042,
+   "estimate_error_inside_sphere": 0.043002698153658245
+  },
+  "graph pilot, kappa 0.02, thrust error": {
+   "controller": "graph pilot",
+   "kappa": 0.02,
+   "thrust_error": true,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.2108740355217071,
+   "time_median": 1545.0,
+   "estimate_error_median": 0.36886401596921564,
+   "estimate_error_inside_sphere": 0.08590606771260266
+  },
+  "V-bar procedure, kappa 0.02, thrust error": {
+   "controller": "V-bar procedure",
+   "kappa": 0.02,
+   "thrust_error": true,
+   "docked": 200,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 200
+   },
+   "delta_v_median": 1.0414857770630024,
+   "time_median": 1800.0,
+   "estimate_error_median": 0.23651846633072768,
+   "estimate_error_inside_sphere": 0.08272771447803168
+  },
+  "graph pilot, kappa 0.03, thrust error": {
+   "controller": "graph pilot",
+   "kappa": 0.03,
+   "thrust_error": true,
+   "docked": 198,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 198,
+    "keep-out violation": 2
+   },
+   "delta_v_median": 1.261408244642379,
+   "time_median": 1515.0,
+   "estimate_error_median": 0.5352833850241212,
+   "estimate_error_inside_sphere": 0.12510129700707956
+  },
+  "V-bar procedure, kappa 0.03, thrust error": {
+   "controller": "V-bar procedure",
+   "kappa": 0.03,
+   "thrust_error": true,
+   "docked": 195,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 195,
+    "keep-out violation": 5
+   },
+   "delta_v_median": 1.035426644956527,
+   "time_median": 1800.0,
+   "estimate_error_median": 0.34454296922933625,
+   "estimate_error_inside_sphere": 0.11758482872178624
+  },
+  "graph pilot, kappa 0.05, thrust error": {
+   "controller": "graph pilot",
+   "kappa": 0.05,
+   "thrust_error": true,
+   "docked": 192,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 192,
+    "keep-out violation": 6,
+    "crashed": 2
+   },
+   "delta_v_median": 1.3455768071605703,
+   "time_median": 1540.0,
+   "estimate_error_median": 0.8709948511349692,
+   "estimate_error_inside_sphere": 0.1944768913881697
+  },
+  "V-bar procedure, kappa 0.05, thrust error": {
+   "controller": "V-bar procedure",
+   "kappa": 0.05,
+   "thrust_error": true,
+   "docked": 169,
+   "episodes": 200,
+   "outcomes": {
+    "docked": 169,
+    "keep-out violation": 31
+   },
+   "delta_v_median": 1.0519425933931634,
+   "time_median": 1820.0,
+   "estimate_error_median": 0.5520889700426166,
+   "estimate_error_inside_sphere": 0.18794881926126306
+  }
+ },
+ "description": "The graph pilot and the V-bar procedure on the 200 held-out starts, flying on a Kalman estimate from position measurements off by kappa of the range; thrust errors 10 % and 3 deg where marked."
+}
