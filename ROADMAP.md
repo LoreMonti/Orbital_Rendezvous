@@ -8,7 +8,7 @@ parts, and the code refers to them by number.
 
 - [Part 1 — Free docking](#part-1--free-docking), Steps 0–13 ([README](studies/1_free_docking/README.md))
 - [Part 2 — Through a port](#part-2--through-a-port), Steps 14–27 ([README](studies/2_oriented_port/README.md))
-- [Part 3 — Graph planner](#part-3--graph-planner), Steps 28–29 ([README](studies/3_graph_planner/README.md))
+- [Part 3 — Graph planner](#part-3--graph-planner), Steps 28–30 ([README](studies/3_graph_planner/README.md))
 
 # Part 1 — Free docking
 
@@ -544,6 +544,26 @@ robust to errors it does not model, and the margin had to be on every limit,
 not on one. The procedure needed none because it flies down the middle of
 the cone; the planner, free to go anywhere legal, goes to the edges.
 
+## Step 30 — The student of the pilot that tracks the arcs
+
+Design and results in the [README of Part 3](studies/3_graph_planner/README.md), block 5.
+
+- [x] The new pilot as a teacher: under DART noise it docks 11 960 of 12 000 training flights; its flights are half as long again, 159 steps against about 105
+- [x] A short probe, 3000 flights, two students trained side by side: 144 and 147 of 200, 0.85–0.90 m/s; the two used 0.7 GB together, so seeds can train in parallel. Both seeds collect the same flights, so they are now collected once
+- [x] 12 000 flights, 256 units, two seeds: **188 and 144 of 200**, 0.96–0.99 m/s. Validation on 100 starts every 5 epochs had swung between 64 and 93
+- [x] Scored every epoch on 300 validation starts and on the test starts (the latter to diagnose only): within a seed the late epochs differ by about five, the seeds by 20; four seeds, median **157**. The same protocol on the old teacher's flights: median **177**, so its 173–180 had been representative, and the new teacher was the harder to imitate. A moving average of the weights halved the swing between epochs and left the seeds as far apart
+- [x] 512 units per layer: four seeds, median **186**, 168–195. Four students flown as one (`StudentEnsemble`: the mode by the mean probability, the thrust by the mean): **193**, against 178 for four of 256 and 185 for four of the old teacher's
+- [x] In the repository (`train_student(evaluate_last, ema_decay)`, `StudentEnsemble`, `scripts/distill.py` training four seeds side by side): four new students, 167–185 alone, median 179; **flown as one 197 of 200, 44 of 47 from behind, 0.93 m/s**; 195 with thrust errors, 197 and 191 on estimates off by 1 % and 5 %, 188 with thrust errors on top, where the students alone docked 139–168
+
+*Lesson.* The 188 of the first seed was luck, and so was the 144 of the
+second: one run, or two, could not tell the teacher's effect from the seed's.
+Scoring every epoch showed where the spread came from, the seeds and not the
+epochs, and only then could each remedy be judged: averaging the weights
+treated the smaller spread, the ensemble the larger, and the width the cause,
+a teacher whose commands, tied to the arc in flight, a narrow network could
+not hold. Each fix was cheap to try once collecting the flights, the costly
+part, was done once.
+
 # Possible extensions
 
 In order of priority. Each would be a step of its own, with the same rules:
@@ -574,6 +594,14 @@ is finding a slow approach reliably.
 Model-free reinforcement learning from scratch stopped at a median of 118 of
 200 (Steps 14–25), a planner with a learned value at 100 (Step 26); Step 27
 tries Go-Explore. Other families of methods, if that is not enough, in order:
+
+- [ ] DAgger on the distilled students: the students fly, the graph pilot labels
+  the states they actually reach, and they are trained again. Their failures
+  are keep-out violations off the teacher's way, the states DART reaches only
+  by chance; the ensemble is one docking short of its teacher, a single
+  student 13 to 31.
+- [ ] Wider students still, 1024 units: from 256 to 512 the median went from 157
+  to 179–186; whether it keeps rising says whether width was the last limit.
 
 - [ ] Hierarchical reinforcement learning with learned subgoals (HIRO, HAC):
   one network chooses waypoints, another reaches them. With waypoints written

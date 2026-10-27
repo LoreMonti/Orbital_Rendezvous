@@ -31,9 +31,9 @@ crashes (right), from the same starting point never seen in training.*
   of 47 from behind the station, on **1.11 m/s**, within the classical
   procedure's 1.06–1.23, in 10 ms per decision; on a Kalman estimate from a
   sensor off by 5 % of the range it docks **200**, and **192** with thrust
-  errors too, where the procedure docks 190 and 169; **one neural network**
-  distilled from an earlier version of that pilot docks **173–180 of 200** on
-  two seeds, 39–40 of 47 from behind.
+  errors too, where the procedure docks 190 and 169; **four neural networks**
+  distilled from that pilot and flown as one dock **197 of 200**, 44 of 47
+  from behind, on 0.93 m/s, with no way written by hand anywhere.
 
 ## Contents
 
@@ -102,7 +102,9 @@ the starts each method docks.
 | 3 | the same, sensor off by 5 % of the range, and thrust errors | 192 / 200 | 1.35 m/s |
 | 2 | V-bar procedure, sensor off by 5 % of the range, and thrust errors | 169 / 200 | 1.05 m/s |
 | 3 | graph pilot flying straight at each node | 195 / 200 | 1.75 m/s |
-| 3 | one network distilled from the pilot flying at the nodes, two seeds | 173–180 / 200 | 1.40–1.43 m/s |
+| 3 | four networks distilled from the graph pilot, flown as one | 197 / 200 | 0.93 m/s |
+| 3 | the same, sensor off by 5 % of the range, and thrust errors | 188 / 200 | 0.94 m/s |
+| 3 | one network distilled from the graph pilot, four seeds | 167–185 / 200 | 0.96–0.99 m/s |
 | 2 | Go-Explore as a planner, 5 min per flight | 198 / 200 | 1.88 m/s |
 | 2 | sampling planner, value written by hand | 195 / 200 | 1.13 m/s |
 | 2 | PPO from scratch, median of six seeds | 118 / 200 | — |
@@ -117,7 +119,9 @@ round the station; the methods that do are the ones that search, and the
 fastest and most robust computes it, from the exact manoeuvres of the dynamics
 (Part 3), nearly matching the classical procedure's reliability on as little
 fuel, once the planner tracks the graph's arcs in time instead of flying
-straight at its nodes. The model is planar, linear and deterministic, on
+straight at its nodes. Learning comes back as imitation of that planner:
+four networks flown as one dock nearly as often as it does, where learning
+from scratch reached 118. The model is planar, linear and deterministic, on
 a circular orbit, with no perturbations; navigation errors are white noise
 on a Kalman filter with an exact model (Part 3). Running a
 reinforcement learning agent on Clohessy-Wiltshire dynamics, planning on them,
@@ -188,7 +192,7 @@ pytest
 ruff check .
 ```
 
-246 tests pin the invariants that would catch a silent error: the dynamics
+250 tests pin the invariants that would catch a silent error: the dynamics
 against the closed form (a sign flip in the Coriolis term or a missing factor
 of $`n`$ produces plausible trajectories), every outcome of the environment,
 the shaping reward's telescoping sum, the baselines against the Riccati

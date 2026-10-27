@@ -27,12 +27,13 @@ path goes round the left side; nobody wrote that.*
   3° on top, where the classical procedure docks 190 and 169; with thrust
   errors alone, 198, where the plan found once by Go-Explore and flown
   without replanning docked 9;
-- distilled into **one neural network** by imitation with DART, on 12 000 of
-  the pilot's flights, it gives a student that docks **173 and 180 of 200** on
-  two training seeds, **39–40 of 47 from behind the station** where model-free
-  reinforcement learning from scratch docked 1 to 4, and 175–178 with thrust
-  errors, on 1.40–1.43 m/s: the way round the station, which nobody wrote,
-  learned by a network that decides in under a millisecond.
+- distilled by imitation with DART, on 12 000 of the pilot's flights, into
+  **four networks flown as one**, it docks **197 of 200**, one fewer than its
+  teacher, **44 of 47 from behind the station** where model-free
+  reinforcement learning from scratch docked 1 to 4, on **0.93 m/s**, less
+  than the teacher and the procedure; 188 on the noisiest estimate with
+  thrust errors. The way round the station, which nobody wrote, learned by
+  networks that decide in about a millisecond.
 
 ## Contents
 
@@ -143,13 +144,26 @@ off the way and the pilot, who replans, shows how to come back. A network with
 two heads, as in Step 20, learns from it: a mode, straight in or round either
 side, read from the side of the way's node furthest round and chosen once,
 and a thrust that sees the mode, with steps within 20 m weighted ten times.
-The student kept is the one that docks most often on 100 validation starts.
+The student kept is the one that docks most often on validation starts.
 For this the graph keeps its arcs 5° inside the cone and, inside the keep-out
 sphere, under the glide slope $`|\mathbf{v}| \le v_d + r/\tau`$ with
 $`\tau = 400`$ s, so that the way in is slow where the corridor is narrow. On
 the rim itself the student, a couple of degrees off, entered the sphere outside
 the cone 62 times in 200; along one fast arc down the axis it could not hold
 the cone from the front.
+
+The pilot that tracks the graph's arcs (block 4) is harder to imitate than the
+one that flew at its nodes: what it commands depends on the arc of the leg in
+flight as well as on the state. Its students therefore have **512 units per
+layer** instead of 256; the average of their weights over the last steps of
+the optimiser,
+$`\bar{\mathbf{w}} \leftarrow 0.999\,\bar{\mathbf{w}} + 0.001\,\mathbf{w}`$, is
+the student flown, and the one kept is the best on **300 validation starts**,
+evaluated at each of the last 15 epochs. Four students, of four training
+seeds on the same flights, are then flown **as one** (`StudentEnsemble`):
+the mode is the most probable on average, chosen once, and the thrust the
+mean of the four thrusts in that mode. The four are trained side by side, one
+process each, in about 25 minutes.
 
 **6. Navigation.** Up to here the pilot read the true state. A real chaser
 measures its position relative to the target, with a lidar or a camera, and
@@ -219,17 +233,20 @@ On the 200 unseen starts:
 | **graph pilot** | **graph of exact manoeuvres** | **198** | **47 / 47** | **1.11 m/s** | 1525 s | **8 ms per decision** |
 | graph pilot, on the true corridor | the same | 198 | 47 / 47 | 1.05 m/s | 1460 s | 9 ms per decision |
 | graph pilot, flying straight at each node | the same | 195 | 47 / 47 | 1.75 m/s | 1050 s | 10 ms per decision |
-| **its student, one network** (two seeds) | **imitation of the pilot flying at the nodes** | **173–180** | **39–40 / 47** | 1.40–1.43 m/s | 1020 s | under 1 ms per decision |
+| **four students flown as one** | **imitation of the graph pilot** | **197** | **44 / 47** | **0.93 m/s** | 1500 s | about 1 ms per decision |
+| one student, four seeds | the same | 167–185 | 30–42 / 47 | 0.96–0.99 m/s | 1470 s | under 1 ms per decision |
+| one student of the pilot flying at the nodes, two seeds | the same | 173–180 | 39–40 / 47 | 1.40–1.43 m/s | 1020 s | under 1 ms per decision |
 | Go-Explore as a planner | search from saved states | 198 | 46 / 47 | 1.88 m/s | 2035 s | 5.4 min per flight |
 | planner, value written by hand | search + geometry by hand | 195 | 45 / 47 | 1.13 m/s | 1260 s | 0.1 s per decision |
 | RL from scratch, median of six seeds | trial and error | 118 | 1–4 / 47 | — | — | — |
 
 On the true corridor a second seed of the MPC gives 198 on 1.06 m/s. The two
 failures are timeouts, from 190 m out near 90°, that reached the mouth of the
-cone too late. The student was distilled from the pilot that flew straight at
-each node.
+cone too late.
 
-How the student got there, one change at a time:
+How the student got there, one change at a time (the first five from the
+pilot flying at the nodes, the rest from the pilot tracking the arcs; each
+row of several seeds is their median):
 
 | student | flights | docked | 0–45° | 45–90° | 90–135° | 135–180° |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -238,11 +255,22 @@ How the student got there, one change at a time:
 | and under the glide slope inside the sphere | 4000 | 136 | 31 / 41 | 42 / 56 | 29 / 56 | 34 / 47 |
 | the same teacher, three times the flights, seed 0 | 12 000 | **180** | 37 / 41 | 53 / 56 | 51 / 56 | 39 / 47 |
 | the same, seed 1 | 12 000 | **173** | 34 / 41 | 47 / 56 | 52 / 56 | 40 / 47 |
+| the same flights, four seeds, weights averaged | 12 000 | 177 | | | | |
+| the pilot tracking the arcs, 256 units, two seeds | 12 000 | 188 and 144 | | | | |
+| the same, four seeds, weights averaged | 12 000 | 157 | | | | |
+| **512 units, four seeds** | 12 000 | **179** | | | | |
+| **the four flown as one** | 12 000 | **197** | **41 / 41** | **56 / 56** | **56 / 56** | **44 / 47** |
 
 Changes to the teacher moved the failures between directions and left the
-total near 130; three times the flights moved the total to 173–180, on two
-seeds that agree within seven dockings. Its failures are keep-out violations.
-It spends less than its teacher, 1.4 against 1.75 m/s.
+total near 130; three times the flights moved it to 173–180. The pilot
+tracking the arcs gave students of 188 and 144 on two seeds, and the gap was
+not noise in the choice of epoch: scored every epoch on 300 validation
+starts, a student moves by about five from one epoch to the next, while
+seeds land 20 apart, and with 256 units the median of four was 157, below
+the old teacher's 177 by the same protocol. With 512 units the median rose
+to 179 to 186 on two sets of four seeds, and flown together the four dock
+197. The failures left are keep-out violations. Every student spends less
+than its teacher, 0.93–0.99 against 1.11 m/s.
 
 With a thrust error of 10 % in magnitude and 3° in direction on every step:
 
@@ -251,7 +279,9 @@ With a thrust error of 10 % in magnitude and 3° in direction on every step:
 | graph pilot | **198 / 200**, 1.12 m/s |
 | graph pilot, on the true corridor | 198 / 200, 1.06 m/s |
 | graph pilot flying at the nodes, planning with a margin of 80 % on the docking speed | 198 / 200 |
-| its student, two seeds | **175 and 178 / 200** |
+| four students flown as one | **195 / 200**, 0.93 m/s |
+| one student, four seeds | 170–187 / 200 |
+| one student of the pilot flying at the nodes, two seeds | 175 and 178 / 200 |
 | graph pilot flying at the nodes, planning at the docking speed itself | 130 / 200, 69 crashes at the port |
 | Go-Explore's plan flown open loop | 9 / 200 |
 
@@ -274,6 +304,18 @@ estimates:
 
 *Left: dockings as the sensor's error grows; dashed, with thrust errors too.
 Right: the median fuel of the dockings.*
+
+The students fly on the same estimates, the observation built from the
+estimated state:
+
+| $`\kappa`$ | four students flown as one | one student, four seeds | four as one, thrust errors | one, thrust errors |
+| --- | --- | --- | --- | --- |
+| 1 % | **197** | 171–190 | — | — |
+| 5 % | **191** | 156–183 | **188** | 139–168 |
+
+Flown as one, the four lose six dockings between a perfect state and a
+sensor off by 5 % with thrust errors on top; alone, each loses 15 to 37. The
+average of four networks smooths the errors of each.
 
 The estimate is off by a median of 2 to 19 cm inside the sphere. The first
 pilot to fly on it planned on the true corridor, and it was the weaker of
@@ -303,10 +345,15 @@ nodes, as economical as the classical procedure.
 **Where learning comes in.** Blocks 1 to 4 are planning and control: a graph,
 a shortest path, an MPC. Block 5 brings learning back where it can work: the
 pilot can be asked what to do from any state, as the teacher of Step 20 could,
-and its student learns the way round the station, 39–40 of 47 from behind.
-At 173–180 of 200 it is short of its teacher, 195 when it was distilled, and
-of Step 20's student, 596 of 600, which learned from a hand-written plan; the amount of data
-mattered more than any change to the teacher.
+and its students learn the way round the station, 44 of 47 from behind,
+with no way written by hand anywhere. Four of them flown as one dock 197 of
+200, one fewer than their teacher, where Step 20's student docked 596 of 600
+from a hand-written plan. Three things mattered, each measured: the amount
+of data, for the pilot flying at the nodes; the width of the network, for
+the pilot tracking the arcs, whose commands are a harder function to learn;
+and flying several students as one, since seeds converge to students 20
+dockings apart. Changes to the teacher's way moved the failures between
+directions, and the choice of the epoch to keep moved the result by a few.
 
 **Where the fuel went.** Flying straight at each node the pilot spent
 1.75 m/s against 1.06–1.23 for the procedure. The cost of time in the graph
@@ -314,8 +361,8 @@ was the obvious suspect, and it was not: the graph's way promised 0.64 to
 1.0 m/s, depending on $`\lambda`$, and the flight spent 1.75–1.80 whatever
 it. A short horizon cannot see a free arc of several minutes; given the arc
 as its target in time, the same MPC flies it on 1.05 m/s, and 1.11 inside the
-margins of the corridor. It is slower, 1525 s against 1050, and the student
-has not yet learned from it.
+margins of the corridor. It is slower, 1525 s against 1050. Its students
+spend less still, 0.93 m/s: imitating the commands smooths them.
 
 **Where the procedure is still better.** On a noisy estimate the pilot pays
 in fuel, 1.12 to 1.34 m/s as the error grows, where the procedure's stays at
@@ -347,7 +394,7 @@ the root of the repository.
 | `graph_eval.py` | the graph pilot on the 200 unseen starts, with optional thrust errors; adds a row to `assets/graph_pilot.json` |
 | `graph_map.py` | the figure above: the nodes and the cheapest way in from two starts |
 | `navigation_eval.py` | the pilot and the procedure on a Kalman estimate, for a range of sensor errors, with and without thrust errors; resumable; writes `assets/navigation.json` and the figure |
-| `distill.py` | block 5: collects the pilot's flights with DART noise, trains the student, evaluates it; resumable by phase |
+| `distill.py` | block 5: collects the pilot's flights with DART noise, trains four students side by side, evaluates each and the four flown as one, with errors of thrust and navigation; resumable by phase |
 
 ```bash
 python studies/3_graph_planner/scripts/graph_eval.py                                  # about 20 s
@@ -355,7 +402,7 @@ python studies/3_graph_planner/scripts/graph_eval.py --thrust-error 0.1 --angle-
 python studies/3_graph_planner/scripts/graph_eval.py --nav-error 0.01
 caffeinate -ims python studies/3_graph_planner/scripts/navigation_eval.py   # about 12 min
 python studies/3_graph_planner/scripts/graph_map.py
-caffeinate -ims python studies/3_graph_planner/scripts/distill.py --run runs/distill/seed0   # about 1 h 15 min
+caffeinate -ims python studies/3_graph_planner/scripts/distill.py --run runs/distill/ensemble512   # about 1 h 30 min
 ```
 
 As a library:
@@ -380,7 +427,7 @@ studies/3_graph_planner/
 │   ├── graph_eval.py        # the graph pilot on the 200 unseen starts
 │   ├── graph_map.py         # the map figure
 │   ├── navigation_eval.py   # the pilot and the procedure on a noisy estimate
-│   └── distill.py           # the pilot distilled into one network
+│   └── distill.py           # the pilot distilled into four networks flown as one
 └── assets/                  # figures, graph_pilot.json, navigation.json, student.json
 ```
 
@@ -422,7 +469,10 @@ pytest tests/planning/test_graph.py tests/planning/test_distill.py tests/core/te
   furthest round and not from the mouth of the cone; the labels are the
   teacher's commands, not the noisy thrust applied; the student keeps its
   first mode; training fits the labels and keeps the best student on
-  validation, not the last.
+  validation, not the last, evaluating each of the last epochs; with
+  averaging it returns the averaged weights, not the last ones; four copies
+  of one student flown as one fly as that student; a saved student comes
+  back with its width.
 
 ## Roadmap
 

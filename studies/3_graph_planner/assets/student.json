@@ -372,7 +372,992 @@
      "starts": 47
     }
    ]
+  },
+  "student ensemble512 s0": {
+   "docked": 182,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 18,
+    "docked": 182
+   },
+   "delta_v_median": 0.959830229592455,
+   "time_median": 1470.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 40,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 55,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 48,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 39,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s0, thrust error 0.10, 3 deg": {
+   "docked": 187,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 13,
+    "docked": 187
+   },
+   "delta_v_median": 0.9736214033156618,
+   "time_median": 1470.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 55,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 50,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 41,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s0, navigation error 1 % of range": {
+   "docked": 190,
+   "episodes": 200,
+   "outcomes": {
+    "escaped": 1,
+    "keep-out violation": 9,
+    "docked": 190
+   },
+   "delta_v_median": 0.999653027483776,
+   "time_median": 1455.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 55,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 54,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 40,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s0, navigation error 5 % of range": {
+   "docked": 183,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 17,
+    "docked": 183
+   },
+   "delta_v_median": 1.003808542658524,
+   "time_median": 1490.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 39,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 54,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 50,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 40,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s0, thrust error 0.10, 3 deg, navigation error 5 % of range": {
+   "docked": 168,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 32,
+    "docked": 168
+   },
+   "delta_v_median": 1.0173832643073069,
+   "time_median": 1490.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 37,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 51,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 47,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 33,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s1": {
+   "docked": 167,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 32,
+    "docked": 167,
+    "timeout": 1
+   },
+   "delta_v_median": 0.991417849748501,
+   "time_median": 1450.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 48,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 48,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 30,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s1, thrust error 0.10, 3 deg": {
+   "docked": 170,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 29,
+    "docked": 170,
+    "timeout": 1
+   },
+   "delta_v_median": 0.9705995537932726,
+   "time_median": 1445.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 49,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 51,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 29,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s1, navigation error 1 % of range": {
+   "docked": 171,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 28,
+    "docked": 171,
+    "timeout": 1
+   },
+   "delta_v_median": 0.9887278605103185,
+   "time_median": 1460.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 47,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 48,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 35,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s1, navigation error 5 % of range": {
+   "docked": 163,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 35,
+    "docked": 163,
+    "timeout": 2
+   },
+   "delta_v_median": 0.9944513416179402,
+   "time_median": 1480.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 40,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 46,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 45,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 32,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s1, thrust error 0.10, 3 deg, navigation error 5 % of range": {
+   "docked": 159,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 39,
+    "docked": 159,
+    "timeout": 2
+   },
+   "delta_v_median": 1.008004043332598,
+   "time_median": 1490.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 39,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 44,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 47,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 29,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s2": {
+   "docked": 185,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 15,
+    "docked": 185
+   },
+   "delta_v_median": 0.9715360605965608,
+   "time_median": 1470.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 56,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 46,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 42,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s2, thrust error 0.10, 3 deg": {
+   "docked": 185,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 15,
+    "docked": 185
+   },
+   "delta_v_median": 0.9796969178370806,
+   "time_median": 1480.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 56,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 47,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 41,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s2, navigation error 1 % of range": {
+   "docked": 184,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 16,
+    "docked": 184
+   },
+   "delta_v_median": 0.9688360725948246,
+   "time_median": 1490.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 54,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 47,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 42,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s2, navigation error 5 % of range": {
+   "docked": 174,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 25,
+    "docked": 174,
+    "crashed": 1
+   },
+   "delta_v_median": 0.9842240160850542,
+   "time_median": 1500.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 39,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 51,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 45,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 39,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s2, thrust error 0.10, 3 deg, navigation error 5 % of range": {
+   "docked": 164,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 34,
+    "docked": 164,
+    "crashed": 2
+   },
+   "delta_v_median": 1.0025504318564664,
+   "time_median": 1520.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 37,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 49,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 42,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 36,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s3": {
+   "docked": 176,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 24,
+    "docked": 176
+   },
+   "delta_v_median": 0.9674019738515744,
+   "time_median": 1485.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 39,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 51,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 48,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 38,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s3, thrust error 0.10, 3 deg": {
+   "docked": 178,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 22,
+    "docked": 178
+   },
+   "delta_v_median": 0.9658159666312665,
+   "time_median": 1480.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 39,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 52,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 48,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 39,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s3, navigation error 1 % of range": {
+   "docked": 174,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 26,
+    "docked": 174
+   },
+   "delta_v_median": 0.9831570436997178,
+   "time_median": 1515.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 37,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 50,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 51,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 36,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s3, navigation error 5 % of range": {
+   "docked": 156,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 43,
+    "docked": 156,
+    "timeout": 1
+   },
+   "delta_v_median": 0.9913068042153527,
+   "time_median": 1530.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 33,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 42,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 47,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 34,
+     "starts": 47
+    }
+   ]
+  },
+  "student ensemble512 s3, thrust error 0.10, 3 deg, navigation error 5 % of range": {
+   "docked": 139,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 60,
+    "docked": 139,
+    "timeout": 1
+   },
+   "delta_v_median": 0.9986684813151087,
+   "time_median": 1580.0,
+   "students": 1,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 29,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 36,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 39,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 35,
+     "starts": 47
+    }
+   ]
+  },
+  "ensemble ensemble512": {
+   "docked": 197,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 3,
+    "docked": 197
+   },
+   "delta_v_median": 0.9287517267576004,
+   "time_median": 1500.0,
+   "students": 4,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 56,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 56,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 44,
+     "starts": 47
+    }
+   ]
+  },
+  "ensemble ensemble512, thrust error 0.10, 3 deg": {
+   "docked": 195,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 5,
+    "docked": 195
+   },
+   "delta_v_median": 0.9258530810244069,
+   "time_median": 1500.0,
+   "students": 4,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 41,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 56,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 54,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 44,
+     "starts": 47
+    }
+   ]
+  },
+  "ensemble ensemble512, navigation error 1 % of range": {
+   "docked": 197,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 3,
+    "docked": 197
+   },
+   "delta_v_median": 0.9464385399344345,
+   "time_median": 1500.0,
+   "students": 4,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 40,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 56,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 55,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 46,
+     "starts": 47
+    }
+   ]
+  },
+  "ensemble ensemble512, navigation error 5 % of range": {
+   "docked": 191,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 9,
+    "docked": 191
+   },
+   "delta_v_median": 0.9464944469559843,
+   "time_median": 1480.0,
+   "students": 4,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 40,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 55,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 53,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 43,
+     "starts": 47
+    }
+   ]
+  },
+  "ensemble ensemble512, thrust error 0.10, 3 deg, navigation error 5 % of range": {
+   "docked": 188,
+   "episodes": 200,
+   "outcomes": {
+    "keep-out violation": 12,
+    "docked": 188
+   },
+   "delta_v_median": 0.9412316119145038,
+   "time_median": 1520.0,
+   "students": 4,
+   "hidden": 512,
+   "flights": 12000,
+   "by_sector": [
+    {
+     "from_deg": 0.0,
+     "to_deg": 45.0,
+     "docked": 38,
+     "starts": 41
+    },
+    {
+     "from_deg": 45.0,
+     "to_deg": 90.0,
+     "docked": 55,
+     "starts": 56
+    },
+    {
+     "from_deg": 90.0,
+     "to_deg": 135.0,
+     "docked": 51,
+     "starts": 56
+    },
+    {
+     "from_deg": 135.0,
+     "to_deg": 180.0,
+     "docked": 44,
+     "starts": 47
+    }
+   ]
   }
  },
- "description": "The graph pilot distilled into one network with DART (scripts/distill.py), on the 200 held-out starts. 'seed0': 4000 flights, teacher without a cone margin; 'margin_seed0': with the margin of 5 degrees; 'glide_seed0': and the glide slope inside the sphere; 'big_seed0/1': the same teacher, 12000 flights, two training seeds."
+ "description": "The graph pilot distilled into networks with DART (scripts/distill.py), on the 200 held-out starts; an ensemble flies its students as one."
 }

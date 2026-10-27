@@ -27,6 +27,15 @@ kept, and a thrust head that sees the mode:
 with steps within ``near_radius`` of the station weighing ``near_weight`` more:
 there the cone is a few tens of centimetres wide. The student kept is the one
 that docks most often on validation starts, not the last.
+
+**Width, averaging, an ensemble.** The pilot that tracks the graph's arcs in
+time is harder to imitate than the one that flew at its nodes: with 256 units
+per layer its students docked a median of 157 of 200 on four seeds, with 512 a
+median of 186. Seeds converge to different students, 168 to 195, while within
+one the closed-loop score moves by about five from epoch to epoch; an
+exponential moving average of the weights (``ema_decay``) smooths the second,
+and `StudentEnsemble`, the students of several seeds flown as one, the
+first: four students of 512 units dock 193.
 """
 
 from __future__ import annotations
@@ -116,6 +125,25 @@ class Student(nn.Module):
         return self.thrust_head(torch.cat([self.trunk(obs), one_hot], dim=-1))
 
 
+class StudentEnsemble:
+    """Several students flown as one: the mode by their mean probability, chosen at the
+    first step and kept, and the thrust as the mean of their thrusts in that mode."""
+
+    def __init__(self, students: list[Student]) -> None:
+        self.students = [s.eval() for s in students]
+        self.mode = 0
+
+    def __call__(self, env, obs: np.ndarray) -> np.ndarray:
+        x = torch.as_tensor(np.asarray(obs, dtype=np.float32))[None]
+        with torch.no_grad():
+            if env.steps == 0:
+                p = sum(torch.softmax(s.mode_logits(x), dim=-1) for s in self.students)
+                self.mode = int(p.argmax())
+            mode = torch.tensor([self.mode])
+            return (sum(s.thrust(x, mode) for s in self.students)
+                    / len(self.students))[0].numpy()
+
+
 class StudentPilot:
     """The student as a controller: its mode chosen at the first step and kept."""
 
@@ -144,10 +172,20 @@ def train_student(
     position_scale: float = 500.0,
     evaluate: Callable[[Student], tuple[float, float]] | None = None,
     evaluate_every: int = 5,
+    evaluate_last: int = 0,
+    ema_decay: float = 0.0,
     seed: int = 0,
 ) -> list[dict[str, float]]:
     """Fit the student to the teacher's flights, the rate decaying along a cosine;
-    keep the student that docks most often in closed loop, cheaper on a tie."""
+    keep the student that docks most often in closed loop, cheaper on a tie.
+
+    It is evaluated every ``evaluate_every`` epochs and at each of the last
+    ``evaluate_last``. With ``ema_decay`` the student evaluated, and returned,
+    is the exponential moving average of the weights over the optimiser's
+    steps, ``w_avg <- d w_avg + (1 - d) w``, not the weights of the last step.
+    """
+    import copy
+
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     obs = torch.as_tensor(np.concatenate([f["observations"] for f in flights]))
@@ -162,6 +200,7 @@ def train_student(
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs,
                                                           eta_min=final_learning_rate)
     history, best, best_state = [], None, None
+    average = copy.deepcopy(student) if ema_decay else None
     for epoch in range(epochs):
         student.train()
         order = rng.permutation(len(obs))
@@ -176,19 +215,24 @@ def train_student(
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
+            if average is not None:
+                with torch.no_grad():
+                    for a, w in zip(average.parameters(), student.parameters(), strict=True):
+                        a.mul_(ema_decay).add_(w, alpha=1.0 - ema_decay)
         schedule.step()
         row = {"epoch": epoch, "thrust_loss": float(thrust_loss.detach()),
                "mode_loss": float(mode_loss.detach())}
-        if evaluate is not None and (epoch + 1) % evaluate_every == 0:
-            student.eval()
-            score = evaluate(student)
+        flown = average if average is not None else student
+        if evaluate is not None and ((epoch + 1) % evaluate_every == 0
+                                     or epoch >= epochs - evaluate_last):
+            flown.eval()
+            score = evaluate(flown)
             row.update(success=score[0], cost=score[1])
             if best is None or score[0] > best[0] or (score[0] == best[0] and score[1] < best[1]):
                 best = score
-                best_state = {k: v.clone() for k, v in student.state_dict().items()}
+                best_state = {k: v.clone() for k, v in flown.state_dict().items()}
         history.append(row)
-    if best_state is not None:
-        student.load_state_dict(best_state)
+    student.load_state_dict(best_state if best_state is not None else flown.state_dict())
     return history
 
 
@@ -196,7 +240,9 @@ def save_student(student: Student, path) -> None:
     torch.save(student.state_dict(), path)
 
 
-def load_student(path, hidden: int = 256) -> Student:
-    student = Student(hidden=hidden)
-    student.load_state_dict(torch.load(path, map_location="cpu"))
+def load_student(path) -> Student:
+    """A saved student, its width read from its weights."""
+    state = torch.load(path, map_location="cpu")
+    student = Student(hidden=state["trunk.0.weight"].shape[0])
+    student.load_state_dict(state)
     return student.eval()
