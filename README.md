@@ -92,6 +92,30 @@ the starts each method docks.
 
 ## Results
 
+![The graph pilot and its students round the station](studies/3_graph_planner/assets/port.gif)
+
+*Part 3: from behind the station, the graph pilot, which uses no neural
+network (left), and four networks that learned from it, flown as one
+(right), go round the same side and enter by the cone.*
+
+Through the port, the four strongest methods on the 200 unseen starts:
+
+| criterion | graph pilot (Part 3) | four networks flown as one (Part 3) | V-bar procedure (Part 2) | Go-Explore as a planner (Part 2) |
+| --- | --- | --- | --- | --- |
+| approach | classical: exact manoeuvres, shortest path, MPC | machine learning: imitation of the graph pilot | classical, written by hand | search from saved states |
+| docked, no errors | 198 / 200 | 197 / 200 | 200 / 200 | 198 / 200 |
+| from behind the station | 47 / 47 | 44 / 47 | 47 / 47 | 46 / 47 |
+| worst case: sensor off by 5 % of the range, and thrust errors | 192 / 200 | 188 / 200 | 169 / 200 | not measured; its plan flown open loop with thrust errors alone, 9 / 200 |
+| how it fails, no errors | 2 timeouts, no violation | 3 keep-out violations | — | 2 keep-out violations |
+| fuel, median of the dockings | 1.11 m/s | 0.93 m/s | 1.06 m/s | 1.88 m/s |
+| computing | 9 ms per decision | about 1 ms per decision | negligible | 5.4 min per flight |
+| a way written by hand? | no | no | yes | no |
+| training? | no | yes, and it needs the graph pilot as a teacher | no | no |
+| plan checkable before the flight? | yes, every arc in closed form | no | yes | yes, its plan is a simulated flight |
+
+The graph pilot uses no neural network; the four networks have 1600 hidden
+units and 564 000 parameters each. Every method, part by part:
+
 | part | method | docked | $`\Delta v`$ |
 | --- | --- | --- | --- |
 | 1 | PPO agent | 199 / 200 | 0.98 m/s |

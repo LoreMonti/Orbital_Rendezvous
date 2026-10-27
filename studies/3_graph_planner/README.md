@@ -136,6 +136,13 @@ the chaser arrived too late. Tracking the arc gives both, 198 on 1.05 m/s, in
 way's 1.0 m/s promised because each leg starts from the chaser's velocity,
 not from rest at the node.
 
+![Flying at each node against tracking the arcs](assets/arcs_vs_nodes.png)
+
+*One start, 110 m behind the station. The two pilots follow nearly the same
+path (left); flying at each node, the MPC fires all the way (middle, orange),
+tracking the arcs it fires in bursts and coasts between them (blue), and
+spends 1.04 m/s instead of 1.77 (right), in 1540 s instead of 1010.*
+
 **5. A network that flies like the pilot** (`planning/distill.py`). The graph
 pilot flies 12 000 training starts; every step records the observation and the
 pilot's command as a label, while the thrust actually applied carries noise
@@ -224,6 +231,13 @@ starts: model-free reinforcement learning, the sampling planner with a written
 or a learned value, Go-Explore.
 
 ## Results
+
+![The graph pilot and its students round the station](assets/port.gif)
+
+*From behind the station, 110 m out: the graph pilot, which uses no neural
+network (left), and the four networks distilled from it, flown as one
+(right). Both go round the same side and enter by the cone; the pilot docks
+on 1.04 m/s, the networks on 0.86 m/s.*
 
 On the 200 unseen starts:
 
@@ -393,6 +407,8 @@ the root of the repository.
 | --- | --- |
 | `graph_eval.py` | the graph pilot on the 200 unseen starts, with optional thrust errors; adds a row to `assets/graph_pilot.json` |
 | `graph_map.py` | the figure above: the nodes and the cheapest way in from two starts |
+| `arcs_figure.py` | flying at each node against tracking the arcs, from one start: path, thrust, fuel |
+| `port_gif.py` | the GIF of the graph pilot and its students from behind the station; needs a run of `distill.py` |
 | `navigation_eval.py` | the pilot and the procedure on a Kalman estimate, for a range of sensor errors, with and without thrust errors; resumable; writes `assets/navigation.json` and the figure |
 | `distill.py` | block 5: collects the pilot's flights with DART noise, trains four students side by side, evaluates each and the four flown as one, with errors of thrust and navigation; resumable by phase |
 
@@ -402,6 +418,8 @@ python studies/3_graph_planner/scripts/graph_eval.py --thrust-error 0.1 --angle-
 python studies/3_graph_planner/scripts/graph_eval.py --nav-error 0.01
 caffeinate -ims python studies/3_graph_planner/scripts/navigation_eval.py   # about 12 min
 python studies/3_graph_planner/scripts/graph_map.py
+python studies/3_graph_planner/scripts/arcs_figure.py
+python studies/3_graph_planner/scripts/port_gif.py --gif studies/3_graph_planner/assets/port.gif
 caffeinate -ims python studies/3_graph_planner/scripts/distill.py --run runs/distill/ensemble512   # about 1 h 30 min
 ```
 
@@ -426,9 +444,11 @@ studies/3_graph_planner/
 ├── scripts/
 │   ├── graph_eval.py        # the graph pilot on the 200 unseen starts
 │   ├── graph_map.py         # the map figure
+│   ├── arcs_figure.py       # flying at the nodes against tracking the arcs
+│   ├── port_gif.py          # the GIF of the pilot and its students
 │   ├── navigation_eval.py   # the pilot and the procedure on a noisy estimate
 │   └── distill.py           # the pilot distilled into four networks flown as one
-└── assets/                  # figures, graph_pilot.json, navigation.json, student.json
+└── assets/                  # figures, the GIF, graph_pilot.json, navigation.json, student.json
 ```
 
 The graph and the pilot are in `src/orbital_rendezvous/planning/graph.py`, the
