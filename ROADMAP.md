@@ -451,7 +451,7 @@ it flies. Model-free reinforcement learning stopped at a median of 118, the
 planner with a learned value at 100, the planner with the hand-written value
 at 195, and the classical procedure at 200.
 
-## Step 27 — Go-Explore: find the trajectories first, then learn them *(under way)*
+## Step 27 — Go-Explore: find the trajectories first, then learn them
 
 The results so far split the problem in two. A network imitating good
 trajectories docks 596 of 600 (Step 20), and a search with a good value docks
@@ -470,7 +470,7 @@ Go-Explore [Ecoffet et al., 2021] separates the two parts.
 - [x] Phase 2 by the backward algorithm: PPO started from states of the dockings, $`k`$ steps before their end, the cone first opened as in Step 21, $`k`$ raised by 10 once the deterministic agent docks 80 % of 40 attempts. Two seeds of 15 million steps reached $`k`$ = 115 and 85 of a median 178; on the 200 unseen starts 48 and 73 of 200, 40 of 41 in front, 0 of 47 from behind, since the starts never reached the true ones. Not a final result
 - [x] Go-Explore as a planner instead (`GoExplorePlanner`): explore from the chaser's state on a copy of the simulator, fly the best docking found, explore again every 30 steps; a replan keeps searching 2000 rounds after its first docking. On the 200 unseen starts, with no thrust error: **198 of 200**, 41/41, 55/56, 56/56 and **46 of 47 from behind the station**, two violations; 1.88 m/s in 2035 s; about seven searches and 5.4 minutes of computing per flight (`studies/2_oriented_port/assets/go_explore_planner.json`)
 - [x] The plan found at the start flown open loop, with a thrust error of 10 % in magnitude and 3° in direction each step: **9 of 200**, 174 violations. A fixed sequence does not survive imperfect thrust; replanning is what would. The same errors with replanning were not measured: the run was stopped
-- [ ] Replanning with thrust errors, and a phase 2 that leaves a network: open
+- [x] Replanning with thrust errors, and a phase 2 that leaves a network: closed by Steps 29 and 30, not here. The graph pilot replans under thrust errors (Step 29) and a network that no longer searches comes from distillation (Step 30); the Go-Explore planner itself was not rerun with thrust errors
 
 *Lesson so far.* Exploring from an archive of saved states found what trial and
 error never did, a way through the port from every direction, and as a planner
